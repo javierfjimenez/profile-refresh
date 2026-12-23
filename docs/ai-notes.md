@@ -71,3 +71,7 @@ and what was checked. Source material for `AI.md`.
   process; `/usr/bin/time -l` reports 65 MB max RSS (43.9 MB peak footprint).
   The response itself is about 4.6 KB.
 - The fixture drops the free-text bio (`about`); no test needs it.
+- **Checked by Javier personally:** the public profile page shows 617.5K likes,
+  matching `favoritedCount`; photo, video, post, media and stream counts match
+  too. `reactedCount` has the same value, so the choice of `favoritedCount`
+  rests on the field name in the FansAPI docs, not on this data.
