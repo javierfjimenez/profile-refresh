@@ -5,12 +5,7 @@ namespace App\Support;
 use App\Profiles\FetchResult;
 use InvalidArgumentException;
 
-/**
- * Loads a recorded upstream answer from tests/Fixtures.
- *
- * A fixture is {"status": int, "headers": {...}, "json": {...}} or, for bodies
- * that are not JSON (empty, HTML), {"status": int, "raw": "..."}.
- */
+/** Fixture format: {"status", "headers", "json"} or {"status", "raw"} for non-JSON bodies. */
 final class ResponseFixture
 {
     public static function load(string $name): FetchResult

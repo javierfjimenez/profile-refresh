@@ -14,11 +14,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
- * Regression tests for the incident. They describe the CORRECT behaviour.
- *
- * Phase 2 ran them against BrokenRefreshHandler: 17 of 19 failed
- * (docs/evidence/03-failing-tests.txt). Since phase 3 they run against the
- * fix. Only handler() changed; no assertion was weakened.
+ * Expected behaviour for the incident. Against BrokenRefreshHandler 17/19 fail
+ * (docs/evidence/03-failing-tests.txt); only handler() changed since.
  */
 class RefreshRegressionTest extends TestCase
 {

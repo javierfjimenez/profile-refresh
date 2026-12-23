@@ -1,8 +1,6 @@
 #!/bin/zsh
-# usage: tools/race-writers.sh <safe|broken>  (run from the project root)
-# Two processes write 95 revisions each, shuffled, to one SQLite file at the
-# same instant. Prints each writer's outcomes and the final stored row.
-# Uses a throwaway database under storage/framework/testing.
+# usage: tools/race-writers.sh <safe|broken>   (from project root)
+# Two processes write 95 shuffled revisions each to a throwaway SQLite file.
 db=$PWD/storage/framework/testing/race-evidence.sqlite
 rm -f $db $db-wal $db-shm; mkdir -p ${db:h}; touch $db
 export APP_ENV=testing DB_CONNECTION=sqlite DB_DATABASE=$db CACHE_STORE=array QUEUE_CONNECTION=sync FANSAPI_KEY=

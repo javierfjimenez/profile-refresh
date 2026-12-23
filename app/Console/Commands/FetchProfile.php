@@ -8,10 +8,7 @@ use App\Profiles\ProfileSource;
 use Illuminate\Console\Command;
 use Illuminate\Support\Arr;
 
-/**
- * Phase 1: query the upstream once and print what came back.
- * It does not store anything yet.
- */
+/** Queries the upstream once and prints the result; stores nothing. */
 class FetchProfile extends Command
 {
     protected $signature = 'profile:fetch

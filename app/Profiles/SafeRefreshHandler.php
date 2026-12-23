@@ -4,9 +4,7 @@ namespace App\Profiles;
 
 use App\Models\Profile;
 
-/**
- * The fix: validate first, then write conditionally.
- */
+/** Parse, then conditional write. */
 final class SafeRefreshHandler implements RefreshHandler
 {
     public function __construct(

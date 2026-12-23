@@ -38,9 +38,7 @@ return [
             'database' => env('DB_DATABASE', database_path('database.sqlite')),
             'prefix' => '',
             'foreign_key_constraints' => env('DB_FOREIGN_KEYS', true),
-            // Several queue workers write at once: wait for the lock instead of
-            // failing, let readers run during writes, and take the write lock
-            // at BEGIN so two transactions cannot deadlock while upgrading.
+            // Concurrent workers: WAL readers, wait on locks, write lock at BEGIN.
             'busy_timeout' => 5000,
             'journal_mode' => 'wal',
             'synchronous' => null,

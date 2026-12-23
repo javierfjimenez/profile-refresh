@@ -2,10 +2,7 @@
 
 namespace App\Profiles;
 
-/**
- * Why an upstream answer cannot be used. The code is stable and goes to the
- * database and logs; the message is short and never contains the body.
- */
+/** Stable code for DB/logs; message never contains the body. */
 final readonly class ParseFailure
 {
     public const TRANSPORT_ERROR = 'transport_error';

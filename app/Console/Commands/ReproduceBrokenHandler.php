@@ -13,10 +13,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 
-/**
- * Runs the incident fixtures through the broken handler and prints what it
- * stored. Uses a throwaway in-memory database, never the real one.
- */
+/** Runs the incident fixtures through a handler on an in-memory database. */
 class ReproduceBrokenHandler extends Command
 {
     protected $signature = 'incident:broken-handler

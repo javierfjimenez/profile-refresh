@@ -14,8 +14,7 @@ return new class extends Migration
             $table->foreignId('account_id')->constrained();
             $table->foreignId('profile_id')->constrained();
             $table->string('status')->default('pending')->index();
-            // Equals profile_id while pending and null once finished. The
-            // unique index is what stops two pending refreshes per profile.
+            // profile_id while pending, null when finished: one pending per profile.
             $table->unsignedBigInteger('active_key')->nullable()->unique();
             $table->unsignedInteger('upstream_attempts')->default(0);
             $table->unsignedInteger('rate_limited_count')->default(0);

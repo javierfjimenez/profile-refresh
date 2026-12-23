@@ -8,9 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // The last valid state of each profile, plus what happened on the
-        // last attempt. Success and failure timestamps are kept apart so a
-        // failed refresh never looks like a successful one.
+        // Last valid state; attempt / success / failure timestamps kept apart.
         Schema::create('profiles', function (Blueprint $table) {
             $table->id();
             $table->foreignId('account_id')->constrained();

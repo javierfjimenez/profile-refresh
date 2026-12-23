@@ -6,10 +6,7 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Factory as Http;
 use InvalidArgumentException;
 
-/**
- * Reads a public OnlyFans profile through the FansAPI REST endpoint
- * `GET /api/profiles/{username}`. One plain HTTP request, no browser.
- */
+/** GET /api/profiles/{username} on FansAPI. One HTTP request, no browser. */
 final class FansApiSource implements ProfileSource
 {
     public const CONNECT_TIMEOUT_SECONDS = 3;

@@ -2,12 +2,7 @@
 
 namespace App\Profiles;
 
-/**
- * Something that can return the raw upstream answer for one profile.
- *
- * It only talks to the upstream. It does not validate the body and never
- * touches the database: that is the parser's and the writer's job.
- */
+/** Returns the raw upstream answer; no validation, no database. */
 interface ProfileSource
 {
     public function name(): string;

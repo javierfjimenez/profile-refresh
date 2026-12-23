@@ -2,14 +2,10 @@
 
 namespace App\Profiles;
 
-/**
- * A validated upstream answer, normalised from any accepted response shape.
- */
+/** Validated answer, normalised from any accepted shape. */
 final readonly class ParsedProfile
 {
-    /**
-     * @param  array<string, mixed>  $payload  the profile as received, stored in profiles.data
-     */
+    /** @param  array<string, mixed>  $payload  stored in profiles.data */
     public function __construct(
         public int $likes,
         public int $revision,

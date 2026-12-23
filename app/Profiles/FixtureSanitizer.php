@@ -2,12 +2,7 @@
 
 namespace App\Profiles;
 
-/**
- * Makes a real upstream response safe to commit as a test fixture:
- * drops account data (credits, balance, rate limits), replaces every URL,
- * because media URLs from the CDN are signed and expire, and drops the
- * free-text bio, which no test needs.
- */
+/** Strips credits, rate limits, signed media URLs and the bio before committing a fixture. */
 final class FixtureSanitizer
 {
     public const URL_PLACEHOLDER = 'https://example.invalid/redacted';

@@ -6,10 +6,7 @@ use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\Process\Process;
 use Tests\TestCase;
 
-/**
- * Two real PHP processes write interleaved revisions to the same SQLite file
- * at the same time. A single PHPUnit process cannot show this.
- */
+/** Two real processes race on one SQLite file; one PHPUnit process cannot show this. */
 #[Group('concurrency')]
 class ConcurrentWritesTest extends TestCase
 {

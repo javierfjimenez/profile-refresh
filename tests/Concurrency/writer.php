@@ -1,13 +1,8 @@
 <?php
 
 /**
- * Helper process for ConcurrentWritesTest. Not a test itself.
- *
- *   php tests/Concurrency/writer.php setup
- *   php tests/Concurrency/writer.php write <safe|broken> <start_at_unix_float> <seed> <rev,rev,...>
- *   php tests/Concurrency/writer.php show
- *
- * The database file comes from DB_DATABASE, set by the parent test.
+ * Child process for ConcurrentWritesTest. DB file from DB_DATABASE.
+ *   setup | write <safe|broken> <start_at> <seed> <revs> | show
  */
 
 use App\Legacy\BrokenRefreshHandler;
@@ -44,7 +39,7 @@ if ($mode === 'write') {
     $safe = app(SafeRefreshHandler::class);
     $broken = new BrokenRefreshHandler;
 
-    // Barrier: both processes start writing at the same instant.
+    // Barrier: start both writers together.
     while (microtime(true) < (float) $startAt) {
         usleep(500);
     }

@@ -3,19 +3,10 @@
 namespace App\Profiles;
 
 /**
- * Decides whether an upstream answer can be stored. Pure: no database, no I/O.
- *
- * Accepted shapes (exercise formats):
- *   old: {"likes": 120000, "revision": 10}
- *   new: {"profile": {"likes": 121000}, "revision": 11}
- *
- * Rules:
- *   - only HTTP 200 with a JSON object body is a candidate
- *   - likes must be a JSON integer >= 0; 0 is valid. Missing, null, negative,
- *     decimal, boolean, text and numeric strings ("120000") are rejected.
- *     Rejecting numeric strings is our choice, stricter than the task.
- *   - if both `likes` and `profile.likes` are present they must agree
- *   - revision is required and must be an integer >= 0
+ * Pure validation, no I/O.
+ * Shapes: {"likes": n, "revision": r} and {"profile": {"likes": n}, "revision": r}.
+ * likes: JSON int >= 0 (numeric strings rejected on purpose). Both shapes
+ * present must agree. revision: required int >= 0. Only HTTP 200 is parsed.
  */
 final class ProfileParser
 {

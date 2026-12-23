@@ -9,17 +9,10 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Stores the result of one upstream attempt.
- *
- * The data guarantee is the conditional UPDATE: a revision is only written if
- * it is newer than the stored one, decided by the database in one statement,
- * so two workers racing cannot both win and an older answer can never
- * overwrite a newer one. Profile, attempt row and refresh status change in one
- * transaction.
- *
- * Note: query-builder updates skip Eloquent events. With Scout's database
- * driver that does not matter; with Meilisearch or Algolia, call
- * ->searchable() after an Applied write.
+ * Data guarantee: UPDATE ... WHERE revision IS NULL OR revision < ? (atomic).
+ * Profile, attempt row and refresh status are written in one transaction.
+ * Query-builder updates skip Eloquent events: with an external Scout engine,
+ * call ->searchable() after Applied.
  */
 final class ProfileWriter
 {
@@ -74,8 +67,7 @@ final class ProfileWriter
             return WriteOutcome::Applied;
         }
 
-        // Not newer. Same revision with the same likes confirms the stored
-        // data; the condition on likes keeps this a single atomic check too.
+        // Same revision and likes: confirmation, still one conditional statement.
         $confirmed = DB::table('profiles')
             ->where('id', $profileId)
             ->where('revision', $parsed->revision)
@@ -98,8 +90,7 @@ final class ProfileWriter
             return WriteOutcome::RevisionConflict;
         }
 
-        // Older than what is stored: record the attempt only. last_success_at
-        // and next_refresh_at stay, because newer data was already accepted.
+        // Stale: newer data already accepted; keep last_success_at and next_refresh_at.
         DB::table('profiles')->where('id', $profileId)->update(['last_attempt_at' => $now, 'updated_at' => $now]);
 
         return WriteOutcome::Stale;
@@ -149,8 +140,7 @@ final class ProfileWriter
             $increments[$counter] = DB::raw("{$counter} + 1");
         }
 
-        // Close the refresh on a final data outcome. Failures stay pending:
-        // whether to retry is the job's decision (phase 4).
+        // Failures stay pending: retry or fail is decided by the job.
         $close = match ($outcome) {
             WriteOutcome::Applied, WriteOutcome::Unchanged => [Refresh::SUCCEEDED, null],
             WriteOutcome::Stale => [Refresh::SUPERSEDED, null],
