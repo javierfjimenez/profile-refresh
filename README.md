@@ -10,55 +10,108 @@ Every number below comes from a recorded run in [`docs/evidence/`](docs/evidence
 
 ## Run it
 
-Requirements: PHP 8.3+ with `redis`, `pcntl`, `posix` and `pdo_sqlite`; Composer; Docker (for Redis).
+### 1. Setup (once)
+
+Requirements: PHP 8.3+ with the `redis`, `pcntl`, `posix` and `pdo_sqlite` extensions, Composer, and
+Docker (for Redis). Commands run from the project root.
 
 ```sh
 composer install
-cp .env.example .env              # then set FANSAPI_KEY=... for live calls
+cp .env.example .env              # set FANSAPI_KEY=... only if you want live FansAPI calls
 php artisan key:generate
 touch database/database.sqlite
 php artisan migrate
-docker compose up -d              # Redis on 127.0.0.1:6379
-php artisan test                  # 175 tests; none call the real API
+docker compose up -d              # Redis on 127.0.0.1:6379 (queue, cache, account limits)
 ```
 
-Live profile through the queue (one API call; FansAPI caches profiles for 24 h, a cache hit costs 0 credits):
+`.env.example` already sets `QUEUE_CONNECTION=redis`, `CACHE_STORE=redis`, `REDIS_QUEUE_RETRY_AFTER=60`,
+`SCOUT_DRIVER=database` and `APP_ENV=local` (the crash test needs `local`).
+
+### 2. Run the app
 
 ```sh
-php artisan horizon                                         # terminal 1
-php artisan profile:fetch madison420ivy --queue --wait=30   # terminal 2
-php artisan profile:show madison420ivy
-php artisan profile:search madison
-php artisan profile:fetch madison420ivy                     # direct fetch, prints fields, stores nothing
+php artisan horizon               # terminal 1: the workers (dashboard at /horizon)
+php artisan serve                 # terminal 2: http://127.0.0.1:8000
 ```
 
-Web page and JSON (start Horizon too, so refreshes run):
+Get the real profile into the database (one FansAPI call; FansAPI caches profiles for 24 h and a cache hit
+costs 0 credits):
 
 ```sh
-php artisan serve                                   # http://127.0.0.1:8000: profiles, Scout search, Refresh button
-curl -s localhost:8000/api/profiles/madison420ivy   # stored profile, last refresh and its attempts
+php artisan profile:fetch madison420ivy --queue --wait=30   # stored through Horizon
+php artisan profile:show madison420ivy                      # stored values, last refresh, every attempt
+php artisan profile:search madison                          # Scout
+php artisan profile:fetch madison420ivy                     # direct fetch: prints the fields, stores nothing
+```
+
+Then open http://127.0.0.1:8000. The page lists profiles by likes, with Scout search and a **Refresh**
+button. The same data is available as JSON:
+
+```sh
+curl -s localhost:8000/api/profiles/madison420ivy
 curl -s -X POST -H 'Accept: application/json' localhost:8000/api/profiles/madison420ivy/refresh
 ```
 
 `POST` returns `202` with the refresh id, or `200` with `already_pending` if one is queued. It only
-refreshes profiles that are already tracked (`404` otherwise), so an open endpoint cannot spend upstream
-credits on arbitrary usernames, and it is limited to 10 requests a minute. There is no authentication; this
-is a local exercise.
+refreshes profiles that are already tracked (`404` otherwise), so an open endpoint cannot spend credits on
+arbitrary usernames, and it allows 10 requests a minute. There is no authentication; this is a local
+exercise. Refreshing madison420ivy calls FansAPI.
 
-Reproduce the incident and the fix (in-memory database, no network):
+To try refreshes without FansAPI, use the local fake upstream (`tools/fake-upstream.php`). The account is
+the username prefix, and the mode is set per account in `storage/app/fake-upstream.json` (`ok` by default):
+
+```sh
+PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:8099 tools/fake-upstream.php   # terminal 3
+php artisan refresh:request demo-001 --account=demo                       # source: exercise
+php artisan profile:show demo-001
+```
+
+### 3. Run the tests
+
+```sh
+docker compose up -d              # first: the job, account gate and replay tests use Redis (database 15)
+php artisan test                  # 175 tests, about 5 s; none call the real API
+vendor/bin/phpunit --testdox      # readable list, as in docs/evidence/08-final-test-run.txt
+php artisan test --filter=RefreshRegressionTest   # one class or test name
+```
+
+Tests that need Redis are skipped, not failed, if it is down. HTTP is faked
+(`Http::preventStrayRequests()`), so tests never reach FansAPI, even with a key in `.env`. They run on an
+in-memory database, Redis database 15 and their own log file, so they do not touch the app's data.
+
+| Requirement | Tests |
+|---|---|
+| The response-format bug, failed requests, older response last (the 19 incident cases) | `tests/Feature/Incident/RefreshRegressionTest.php` |
+| Validation: both formats, missing / zero / negative / non-numeric likes | `tests/Unit/Profiles/ProfileParserTest.php` |
+| The real FansAPI response (sanitized fixture) | `tests/Unit/Profiles/FansApiParserTest.php`, `tests/Feature/Profiles/LiveProfileFlowTest.php` |
+| Conditional write, distinct attempt / success / failure fields | `tests/Feature/Profiles/ProfileWriterTest.php` |
+| Two real processes racing on one database | `tests/Feature/Profiles/ConcurrentWritesTest.php` |
+| 24 h / 72 h schedule, no duplicate pending work, no duplicate profiles | `tests/Feature/Profiles/RefreshSchedulerTest.php` |
+| Retries by failure type, retry limits, backoff | `tests/Unit/Refresh/`, `tests/Feature/Refresh/RefreshProfileJobTest.php` |
+| Account pause, concurrency limit, single probe | `tests/Feature/Refresh/AccountGateTest.php` |
+| Replay after the write, crash failpoint guard | `tests/Feature/Refresh/ReplayAfterWriteTest.php`, `FailpointTest.php` |
+| Timeout order (HTTP < job < worker < `retry_after`) | `tests/Unit/Refresh/TimeoutOrderTest.php` |
+| Web page and JSON routes | `tests/Feature/Http/` |
+
+### 4. Reproduce the scenarios
+
+The broken handler and the fix, on the same five cases (in-memory database, no network):
 
 ```sh
 php artisan incident:broken-handler                  # what the broken handler stores
 php artisan incident:broken-handler --handler=safe   # same cases, fixed
 ```
 
-Workload and crash test (start the fake upstream and Horizon themselves):
+The scripts below start their own fake upstream and Horizon and stop them when they finish, so **stop
+your own `php artisan horizon` first**. They need Redis running.
 
 ```sh
-tools/run-workload.sh 3      # before/after, 3 runs each, prints the report
-tools/crash-test.sh          # SIGKILL a worker after commit, watch the redelivery
+tools/run-workload.sh 3      # before/after, 3 runs each, then the report (deletes accounts a and b first)
+tools/crash-test.sh          # SIGKILL a worker after commit, wait ~60 s for the redelivery
 tools/race-writers.sh safe   # two processes writing revisions at once (also: broken)
 ```
+
+Their recorded outputs are in `docs/evidence/`. Logs: `storage/logs/refresh.log` (one JSON line per event).
 
 ## The incident
 
