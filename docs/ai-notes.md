@@ -1,0 +1,19 @@
+# AI notes
+
+Places where the plan or an AI suggestion was wrong, incomplete or unverified,
+and what was checked. Source material for `AI.md`.
+
+## Phase 0 (2026-12-23)
+
+- **Redis was assumed, not present.** The plan checks `redis-cli ping`, but no
+  Redis server or client was installed on this machine (`redis-cli: command not
+  found`, port 6379 closed). The `phpredis` extension was there; the server was not.
+- **Laravel 13 defaults differ from the plan's `.env.example`.** A new project
+  ships `QUEUE_CONNECTION=database` and `CACHE_STORE=database`; Scout defaults
+  to the `collection` driver. All three were changed explicitly.
+- **Tests do not use the file database.** `phpunit.xml` sets
+  `DB_DATABASE=:memory:`, `QUEUE_CONNECTION=sync` and `CACHE_STORE=array`, so
+  the WAL / busy_timeout settings and Redis are not exercised by the default
+  suite. The two-process concurrency test (phase 3) must use a file database.
+- **PHP version.** The plan says PHP 8.3 or higher; the machine runs PHP 8.5.13
+  (Herd). Laravel 13.49.0 was installed.

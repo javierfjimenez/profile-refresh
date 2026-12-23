@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    'fansapi' => [
+        'base_url' => env('FANSAPI_BASE_URL', 'https://app.fansapi.com'),
+        'key' => env('FANSAPI_KEY'),
+    ],
+
 ];
