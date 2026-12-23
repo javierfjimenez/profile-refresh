@@ -17,3 +17,21 @@ and what was checked. Source material for `AI.md`.
   suite. The two-process concurrency test (phase 3) must use a file database.
 - **PHP version.** The plan says PHP 8.3 or higher; the machine runs PHP 8.5.13
   (Herd). Laravel 13.49.0 was installed.
+
+## Plan vs. task statement (checked 2026-12-23 against `docs/TASK.md`)
+
+- **Submission format.** The plan says to send the zip to join@fansapi.com.
+  The task asks for an email with a *download link* to `Firstname_Lastname.zip`.
+- **Time budget.** The task gives six to seven hours including setup and says
+  to submit when the time is up. The plan only had a calendar deadline.
+- **Stricter likes validation is our choice.** The task rejects "negative or
+  non-numeric" values. Rejecting decimals and numeric strings such as
+  `"120000"` goes further and must be documented as a decision.
+- **`revision_conflict` is defensive only.** The task defines revision as
+  strictly increasing per profile, so "same revision, different likes" should
+  never happen. It is kept as a guard against a broken upstream.
+- **Confirmed by the task:** 24 h / 72 h thresholds with 100,000 in the 72 h
+  group, the two response formats, the broken handler, 429 without Retry-After,
+  500 with an empty body, the before/after metrics and the replay after a write.
+- **Scout:** required in "Setup", while "search" is listed as not required.
+  Kept at minimal use (`profile:search`).
