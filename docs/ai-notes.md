@@ -18,7 +18,7 @@ and what was checked. Source material for `AI.md`.
 - **PHP version.** The plan says PHP 8.3 or higher; the machine runs PHP 8.5.13
   (Herd). Laravel 13.49.0 was installed.
 
-## Plan vs. task statement (checked 2026-12-23 against `docs/TASK.md`)
+## Plan vs. task statement (checked 2026-12-23 against the task statement on Notion)
 
 - **Submission format.** The plan says to send the zip to join@fansapi.com.
   The task asks for an email with a *download link* to `Firstname_Lastname.zip`.

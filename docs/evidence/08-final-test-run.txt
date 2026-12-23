@@ -1,0 +1,219 @@
+$ vendor/bin/phpunit --testdox   (Redis running: docker compose up -d)
+PHPUnit 12.5.50 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.5.13
+Configuration: phpunit.xml
+
+Time: 00:03.387, Memory: 64.50 MB
+
+Account Gate (Tests\Feature\Refresh\AccountGate)
+ ✔ An account starts open
+ ✔ A pause blocks only that account
+ ✔ After the pause exactly one probe goes through
+ ✔ A successful probe reopens the account
+ ✔ A failed probe pauses again and counts a strike
+ ✔ A burst of 429s counts one strike
+ ✔ The funnel limits concurrent calls per account
+
+Backoff (Tests\Unit\Refresh\Backoff)
+ ✔ Equal jitter stays within half and full delay
+ ✔ Never zero
+ ✔ Retry after is respected plus bounded jitter
+
+Broken Handler Guard (Tests\Feature\Incident\BrokenHandlerGuard)
+ ✔ The broken handler cannot be built in production
+ ✔ The container resolves the safe handler
+
+Concurrent Writes (Tests\Feature\Profiles\ConcurrentWrites)
+ ✔ Two processes writing revisions at once end on the newest
+
+Example (Tests\Feature\Example)
+ ✔ The application returns a successful response
+
+Example (Tests\Unit\Example)
+ ✔ That true is true
+
+Failpoint (Tests\Feature\Refresh\Failpoint)
+ ✔ It cannot be armed in production
+ ✔ An armed failpoint is inert in production
+ ✔ An unarmed failpoint does nothing
+
+Failure Policy (Tests\Unit\Refresh\FailurePolicy)
+ ✔ 429 without retry after pauses the account with exponential backoff
+ ✔ 429 with retry after respects it plus jitter
+ ✔ Each kind of failure has its own limit with data set "429: 8 calls"
+ ✔ Each kind of failure has its own limit with data set "5xx: 5 calls"
+ ✔ Each kind of failure has its own limit with data set "timeout: 5 calls"
+ ✔ Each kind of failure has its own limit with data set "invalid 200: 2 calls"
+ ✔ Limits are independent
+ ✔ Transient backoff grows
+ ✔ Permanent failures are not retried with data set #0
+ ✔ Permanent failures are not retried with data set #1
+ ✔ Permanent failures are not retried with data set #2
+ ✔ Account errors pause the account and do not blame the profile
+
+Fans Api Parser (Tests\Unit\Profiles\FansApiParser)
+ ✔ The real cached response is parsed
+ ✔ A cache hit uses cached at as revision
+ ✔ A cache miss uses the request start as revision
+ ✔ An older cache entry gets a lower revision than a newer one
+ ✔ Invalid responses are rejected with data set "error body with 200"
+ ✔ Invalid responses are rejected with data set "data is a list"
+ ✔ Invalid responses are rejected with data set "missing favoritedCount"
+ ✔ Invalid responses are rejected with data set "null favoritedCount"
+ ✔ Invalid responses are rejected with data set "string favoritedCount"
+ ✔ Invalid responses are rejected with data set "negative favoritedCount"
+ ✔ Invalid responses are rejected with data set "cache hit without cached_at"
+ ✔ Invalid responses are rejected with data set "cache hit with empty cached_at"
+ ✔ A response for another profile is rejected
+ ✔ Zero likes is valid
+
+Fans Api Source (Tests\Feature\Profiles\FansApiSource)
+ ✔ It calls the profile endpoint with a bearer token
+ ✔ Fresh adds the query option
+ ✔ Http errors are returned not thrown
+ ✔ A failed connection has no status
+ ✔ It refuses to call without a key
+ ✔ It rejects usernames that could change the path
+ ✔ The timeouts keep the planned order
+
+Fetch Profile Command (Tests\Feature\Profiles\FetchProfileCommand)
+ ✔ It prints the main fields and never the key
+ ✔ An empty 500 is reported as a failure
+ ✔ A 200 that is not json is a failure
+ ✔ 402 tells the operator to stop
+ ✔ Without a key it fails before any request
+ ✔ Fixture option saves a sanitized copy
+ ✔ The real madison420ivy fixture is read without a network call
+
+Fetch Result (Tests\Unit\Profiles\FetchResult)
+ ✔ Bodies that are not a json object decode to null with data set "empty body"
+ ✔ Bodies that are not a json object decode to null with data set "whitespace"
+ ✔ Bodies that are not a json object decode to null with data set "invalid json"
+ ✔ Bodies that are not a json object decode to null with data set "json list"
+ ✔ Bodies that are not a json object decode to null with data set "json string"
+ ✔ Bodies that are not a json object decode to null with data set "json number"
+ ✔ Bodies that are not a json object decode to null with data set "html error page"
+ ✔ A json object is decoded
+ ✔ No response is distinguishable from an http error
+
+Fixture Sanitizer (Tests\Unit\Profiles\FixtureSanitizer)
+ ✔ It removes account data and signed urls
+
+Legacy Refresh Job (Tests\Feature\Incident\LegacyRefreshJob)
+ ✔ It reproduces the incident in the workload
+
+Live Profile Flow (Tests\Feature\Profiles\LiveProfileFlow)
+ ✔ The queue stores the real profile
+ ✔ The same cached answer again is unchanged not a new row
+ ✔ Show and search read the stored profile
+ ✔ An api failure keeps the stored profile
+
+Profile Parser (Tests\Unit\Profiles\ProfileParser)
+ ✔ Valid bodies are normalised with data set "old format"
+ ✔ Valid bodies are normalised with data set "new format"
+ ✔ Valid bodies are normalised with data set "explicit zero"
+ ✔ Valid bodies are normalised with data set "zero inside profile"
+ ✔ Valid bodies are normalised with data set "both formats agree"
+ ✔ Valid bodies are normalised with data set "revision zero"
+ ✔ Invalid 200 bodies are rejected with a reason with data set "empty"
+ ✔ Invalid 200 bodies are rejected with a reason with data set "invalid json"
+ ✔ Invalid 200 bodies are rejected with a reason with data set "json list"
+ ✔ Invalid 200 bodies are rejected with a reason with data set "missing likes"
+ ✔ Invalid 200 bodies are rejected with a reason with data set "empty profile"
+ ✔ Invalid 200 bodies are rejected with a reason with data set "profile is a list"
+ ✔ Invalid 200 bodies are rejected with a reason with data set "profile is a string"
+ ✔ Invalid 200 bodies are rejected with a reason with data set "null"
+ ✔ Invalid 200 bodies are rejected with a reason with data set "negative"
+ ✔ Invalid 200 bodies are rejected with a reason with data set "negative in profile"
+ ✔ Invalid 200 bodies are rejected with a reason with data set "decimal"
+ ✔ Invalid 200 bodies are rejected with a reason with data set "integral decimal"
+ ✔ Invalid 200 bodies are rejected with a reason with data set "boolean"
+ ✔ Invalid 200 bodies are rejected with a reason with data set "text"
+ ✔ Invalid 200 bodies are rejected with a reason with data set "numeric string"
+ ✔ Invalid 200 bodies are rejected with a reason with data set "disagree"
+ ✔ Invalid 200 bodies are rejected with a reason with data set "missing revision"
+ ✔ Invalid 200 bodies are rejected with a reason with data set "null revision"
+ ✔ Invalid 200 bodies are rejected with a reason with data set "string revision"
+ ✔ Invalid 200 bodies are rejected with a reason with data set "negative revision"
+ ✔ Non 200 is never parsed even with a valid body with data set #0
+ ✔ Non 200 is never parsed even with a valid body with data set #1
+ ✔ Non 200 is never parsed even with a valid body with data set #2
+ ✔ Non 200 is never parsed even with a valid body with data set #3
+ ✔ Non 200 is never parsed even with a valid body with data set #4
+ ✔ Non 200 is never parsed even with a valid body with data set #5
+ ✔ Non 200 is never parsed even with a valid body with data set #6
+ ✔ Non 200 is never parsed even with a valid body with data set #7
+ ✔ Non 200 is never parsed even with a valid body with data set #8
+ ✔ Non 200 is never parsed even with a valid body with data set #9
+ ✔ No response is a transport error
+
+Profile Writer (Tests\Feature\Profiles\ProfileWriter)
+ ✔ A newer revision is applied and scheduled by likes
+ ✔ Same revision and likes is unchanged and counts as success
+ ✔ Same revision with different likes is a conflict and changes nothing
+ ✔ An older revision is stale and supersedes the refresh
+ ✔ A success closes the refresh and records the attempt
+ ✔ Failures are counted by kind and leave the refresh pending
+ ✔ A finished refresh is not reopened by a late write
+
+Refresh Profile Job (Tests\Feature\Refresh\RefreshProfileJob)
+ ✔ A valid answer is stored and closes the refresh
+ ✔ A 429 pauses the account and releases with a delay
+ ✔ Retry after is respected
+ ✔ A paused account is not called and another account keeps working
+ ✔ After the pause one probe reopens the account
+ ✔ Server errors are retried then fail after the limit
+ ✔ A 404 fails at once and postpones 24 hours
+ ✔ An account error pauses the account and fails the refresh
+ ✔ An invalid 200 is retried once
+ ✔ A finished refresh is not fetched again
+ ✔ A job that keeps crashing its worker is stopped
+ ✔ Failed closes the refresh and releases the profile
+ ✔ Retry until is the refresh deadline
+
+Refresh Regression (Tests\Feature\Incident\RefreshRegression)
+ ✔ New format with likes inside profile is accepted
+ ✔ Old format is still accepted
+ ✔ An explicit zero is valid
+ ✔ 429 without retry after keeps the last valid profile
+ ✔ 500 with an empty body keeps the last valid profile
+ ✔ A 200 that is not json keeps the last valid profile
+ ✔ An invalid body keeps the last valid profile with data set "missing likes"
+ ✔ An invalid body keeps the last valid profile with data set "missing inside profile"
+ ✔ An invalid body keeps the last valid profile with data set "null"
+ ✔ An invalid body keeps the last valid profile with data set "negative"
+ ✔ An invalid body keeps the last valid profile with data set "negative inside profile"
+ ✔ An invalid body keeps the last valid profile with data set "decimal"
+ ✔ An invalid body keeps the last valid profile with data set "boolean"
+ ✔ An invalid body keeps the last valid profile with data set "text"
+ ✔ An invalid body keeps the last valid profile with data set "numeric string (our stricter choice)"
+ ✔ An invalid body keeps the last valid profile with data set "both formats disagree"
+ ✔ An invalid body keeps the last valid profile with data set "missing revision"
+ ✔ An older revision arriving last does not overwrite newer data
+ ✔ Handling the same answer twice is harmless
+
+Refresh Scheduler (Tests\Feature\Profiles\RefreshScheduler)
+ ✔ Refresh interval depends on likes with data set "0 likes"
+ ✔ Refresh interval depends on likes with data set "99,999"
+ ✔ Refresh interval depends on likes with data set "exactly 100,000 is in the 72 h group"
+ ✔ Refresh interval depends on likes with data set "100,001"
+ ✔ Refresh interval depends on likes with data set "121,000"
+ ✔ Tracking the same username twice creates one profile
+ ✔ Two requests for the same profile create one refresh
+ ✔ A finished refresh allows a new one
+ ✔ An expired refresh releases the profile
+ ✔ A refresh within its ttl is not expired
+ ✔ Only due profiles without pending work are requested
+ ✔ Postponing after a failure keeps last success
+
+Replay After Write (Tests\Feature\Refresh\ReplayAfterWrite)
+ ✔ A replayed job after its write changes nothing
+ ✔ Even if the refresh were reopened the write is idempotent
+
+Timeout Order (Tests\Unit\Refresh\TimeoutOrder)
+ ✔ Timeouts keep their order
+ ✔ Locks outlive the job but not retry after
+ ✔ Horizon runs a fixed pool
+
+OK (166 tests, 8960 assertions)
