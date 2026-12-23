@@ -1,0 +1,72 @@
+# Worker crash after commit, before ack. 2026-12-23. Real production timings (retry_after 60 s).
+$ tools/crash-test.sh
+timings: http=10s job=20s worker=30s retry_after=60s overlap_lock=45s
+workers before: 42973 42974 42975 42976 
+queued refresh 01a2a4ae-7cb5-7b64-9056-0a096b310bd9 for c-1798059222 (profile 488)
+t=0s refresh=pending attempts_rows=0 reserved_in_redis=1 workers=42973 42974 42975 42976 
+t=5s refresh=succeeded attempts_rows=1 reserved_in_redis=1 workers=42974 42975 42976 43005 
+t=11s refresh=succeeded attempts_rows=1 reserved_in_redis=1 workers=42974 42975 42976 43005 
+t=16s refresh=succeeded attempts_rows=1 reserved_in_redis=1 workers=42974 42975 42976 43005 
+t=21s refresh=succeeded attempts_rows=1 reserved_in_redis=1 workers=42974 42975 42976 43005 
+t=26s refresh=succeeded attempts_rows=1 reserved_in_redis=1 workers=42974 42975 42976 43005 
+t=32s refresh=succeeded attempts_rows=1 reserved_in_redis=1 workers=42974 42975 42976 43005 
+t=37s refresh=succeeded attempts_rows=1 reserved_in_redis=1 workers=42974 42975 42976 43005 
+t=42s refresh=succeeded attempts_rows=1 reserved_in_redis=1 workers=42974 42975 42976 43005 
+t=48s refresh=succeeded attempts_rows=1 reserved_in_redis=1 workers=42974 42975 42976 43005 
+t=53s refresh=succeeded attempts_rows=1 reserved_in_redis=1 workers=42974 42975 42976 43005 
+t=58s refresh=succeeded attempts_rows=1 reserved_in_redis=1 workers=42974 42975 42976 43005 
+t=64s refresh=succeeded attempts_rows=1 reserved_in_redis=0 workers=42974 42975 42976 43005 
+
+## refresh.log for 01a2a4ae-7cb5-7b64-9056-0a096b310bd9
+20:53:48.370 refresh.queued    delivery=-    job=- outcome=- 
+20:53:48.771 failpoint.crash   delivery=1    job=d80e69df outcome=- after_commit: SIGKILL pid 42973
+20:54:48.140 refresh.skipped   delivery=2    job=d80e69df outcome=- already succeeded
+
+## upstream calls for c-1798059222 (fake upstream log): 1
+
++-----------------+---------------------------+
+| field | value |
++-----------------+---------------------------+
+| username | c-1798059222 |
+| name | - |
+| upstream_id | - |
+| account | c |
+| source | exercise |
+| likes | 96598 |
+| revision | 1798059228755 |
+| last_attempt_at | 2026-12-23T20:53:48+00:00 |
+| last_success_at | 2026-12-23T20:53:48+00:00 |
+| last_failure_at | - |
+| last_failure | - |
+| next_refresh_at | 2026-12-26T20:53:48+00:00 |
+| stored_fields | 2 |
++-----------------+---------------------------+
+Last refresh 01a2a4ae-7cb5-7b64-9056-0a096b310bd9: succeeded
++---------------------+----------+---------+------+---------------+-----+-------------+
+| at | delivery | outcome | http | revision | ms | retry_delay |
++---------------------+----------+---------+------+---------------+-----+-------------+
+| 2026-12-23 20:53:48 | 1 | applied | 200 | 1798059228755 | 144 | - |
++---------------------+----------+---------+------+---------------+-----+-------------+
+workers after: 42974 42975 42976 43005 
+
+## What happened
+1. Delivery 1 fetched the profile, committed the write (profile, attempt row and refresh closed as
+   succeeded, one transaction), then the failpoint sent SIGKILL to its own worker (pid in the log).
+   No `finally`, no ack: the job stayed in Redis's reserved set.
+2. Horizon replaced the dead worker (see the worker pids before / after).
+3. After retry_after (60 s) Redis made the reserved job available again. Delivery 2 of the same job
+   (same job uuid) found the refresh already succeeded and stopped without calling the upstream.
+4. Result: one upstream call, one attempt row, profile written once, refresh succeeded.
+
+## What this proves
+- A worker killed between commit and ack leads to a redelivery, and the redelivery is harmless.
+- Delivery is at least once; the design makes repeating safe (closed refresh check, and underneath it
+  the conditional UPDATE, see tests/Feature/Refresh/ReplayAfterWriteTest.php).
+- The timing contract holds with the real values: the overlap lock (45 s) had expired before the
+  redelivery (60 s), so delivery 2 was not blocked by delivery 1's lock.
+
+## What it does not prove
+- Loss of the whole machine, Redis restarts or data loss (Redis persistence, failover), network
+  partitions between workers, Redis and the database, or disk durability of SQLite.
+- A crash in the middle of the transaction (SQLite rolls it back; not exercised here).
+- Behaviour with many simultaneous crashes or under load.

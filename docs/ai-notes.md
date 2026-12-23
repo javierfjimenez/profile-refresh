@@ -172,3 +172,14 @@ and what was checked. Source material for `AI.md`.
   `pkill -f` on the server command.
 - **Not measured:** memory under the workload, and anything beyond 60 jobs on
   one machine.
+
+## Phase 7: worker crash
+
+- **Deviation from the plan:** the plan suggested a short `retry_after` for the
+  crash test. I kept the real values (60 s) instead of a scaled copy of every
+  timeout, so the test checks the production contract; it costs one minute.
+- **Test mistake caught:** reopening a refresh with `$model->update()` did
+  nothing because the in-memory model still had the old `pending` value, so
+  Eloquent saw no change. Switched to a query update.
+- **Failpoint safety:** `Failpoint::arm()` throws outside local/testing and
+  `crashIfArmed()` is inert there; both covered by tests.

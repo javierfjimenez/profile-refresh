@@ -15,6 +15,7 @@ use App\Refresh\Admission;
 use App\Refresh\Backoff;
 use App\Refresh\FailurePolicy;
 use App\Refresh\RefreshLog;
+use App\Support\Failpoint;
 use Carbon\CarbonImmutable;
 use DateTimeInterface;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -147,6 +148,9 @@ class RefreshProfileJob implements ShouldQueue
             'delivery' => $this->attempts(),
             'retry_delay' => $decision?->retry ? $decision->delaySeconds : null,
         ]);
+
+        // Committed, not yet acknowledged: phase 7 crash test.
+        Failpoint::crashIfArmed(Failpoint::AFTER_COMMIT, $refresh->id, $log);
 
         $log += [
             'upstream_attempt' => $refresh->upstream_attempts + 1,
