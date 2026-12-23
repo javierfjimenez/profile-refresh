@@ -1,0 +1,150 @@
+$ vendor/bin/phpunit --testdox tests/Feature/Incident   # run against BrokenRefreshHandler: failures are expected
+PHPUnit 12.5.50 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.5.13
+Configuration: phpunit.xml
+
+Time: 00:00.295, Memory: 50.50 MB
+
+Refresh Regression (Tests\Feature\Incident\RefreshRegression)
+ ✘ New format with likes inside profile is accepted
+   │
+   │ likes
+   │ Failed asserting that 0 is identical to 121000.
+   │
+   │ tests/Feature/Incident/RefreshRegressionTest.php:181
+   │ tests/Feature/Incident/RefreshRegressionTest.php:50
+   │
+ ✔ Old format is still accepted
+ ✔ An explicit zero is valid
+ ✘ 429 without retry after keeps the last valid profile
+   │
+   │ the last valid likes must survive
+   │ Failed asserting that 0 is identical to 120000.
+   │
+   │ tests/Feature/Incident/RefreshRegressionTest.php:195
+   │ tests/Feature/Incident/RefreshRegressionTest.php:80
+   │
+ ✘ 500 with an empty body keeps the last valid profile
+   │
+   │ the last valid likes must survive
+   │ Failed asserting that 0 is identical to 120000.
+   │
+   │ tests/Feature/Incident/RefreshRegressionTest.php:195
+   │ tests/Feature/Incident/RefreshRegressionTest.php:89
+   │
+ ✘ A 200 that is not json keeps the last valid profile
+   │
+   │ the last valid likes must survive
+   │ Failed asserting that 0 is identical to 120000.
+   │
+   │ tests/Feature/Incident/RefreshRegressionTest.php:195
+   │ tests/Feature/Incident/RefreshRegressionTest.php:98
+   │
+ ✘ An invalid body keeps the last valid profile with data set "missing likes"
+   │
+   │ the last valid likes must survive
+   │ Failed asserting that 0 is identical to 120000.
+   │
+   │ tests/Feature/Incident/RefreshRegressionTest.php:195
+   │ tests/Feature/Incident/RefreshRegressionTest.php:125
+   │
+ ✘ An invalid body keeps the last valid profile with data set "missing inside profile"
+   │
+   │ the last valid likes must survive
+   │ Failed asserting that 0 is identical to 120000.
+   │
+   │ tests/Feature/Incident/RefreshRegressionTest.php:195
+   │ tests/Feature/Incident/RefreshRegressionTest.php:125
+   │
+ ✘ An invalid body keeps the last valid profile with data set "null"
+   │
+   │ the last valid likes must survive
+   │ Failed asserting that 0 is identical to 120000.
+   │
+   │ tests/Feature/Incident/RefreshRegressionTest.php:195
+   │ tests/Feature/Incident/RefreshRegressionTest.php:125
+   │
+ ✘ An invalid body keeps the last valid profile with data set "negative"
+   │
+   │ the last valid likes must survive
+   │ Failed asserting that -5 is identical to 120000.
+   │
+   │ tests/Feature/Incident/RefreshRegressionTest.php:195
+   │ tests/Feature/Incident/RefreshRegressionTest.php:125
+   │
+ ✘ An invalid body keeps the last valid profile with data set "negative inside profile"
+   │
+   │ the last valid likes must survive
+   │ Failed asserting that 0 is identical to 120000.
+   │
+   │ tests/Feature/Incident/RefreshRegressionTest.php:195
+   │ tests/Feature/Incident/RefreshRegressionTest.php:125
+   │
+ ✘ An invalid body keeps the last valid profile with data set "decimal"
+   │
+   │ the last valid revision must survive
+   │ Failed asserting that 12 is identical to 10.
+   │
+   │ tests/Feature/Incident/RefreshRegressionTest.php:196
+   │ tests/Feature/Incident/RefreshRegressionTest.php:125
+   │
+ ✘ An invalid body keeps the last valid profile with data set "boolean"
+   │
+   │ the last valid likes must survive
+   │ Failed asserting that 1 is identical to 120000.
+   │
+   │ tests/Feature/Incident/RefreshRegressionTest.php:195
+   │ tests/Feature/Incident/RefreshRegressionTest.php:125
+   │
+ ✘ An invalid body keeps the last valid profile with data set "text"
+   │
+   │ the last valid likes must survive
+   │ Failed asserting that 0 is identical to 120000.
+   │
+   │ tests/Feature/Incident/RefreshRegressionTest.php:195
+   │ tests/Feature/Incident/RefreshRegressionTest.php:125
+   │
+ ✘ An invalid body keeps the last valid profile with data set "numeric string (our stricter choice)"
+   │
+   │ the last valid revision must survive
+   │ Failed asserting that 12 is identical to 10.
+   │
+   │ tests/Feature/Incident/RefreshRegressionTest.php:196
+   │ tests/Feature/Incident/RefreshRegressionTest.php:125
+   │
+ ✘ An invalid body keeps the last valid profile with data set "both formats disagree"
+   │
+   │ the last valid revision must survive
+   │ Failed asserting that 12 is identical to 10.
+   │
+   │ tests/Feature/Incident/RefreshRegressionTest.php:196
+   │ tests/Feature/Incident/RefreshRegressionTest.php:125
+   │
+ ✘ An invalid body keeps the last valid profile with data set "missing revision"
+   │
+   │ the last valid likes must survive
+   │ Failed asserting that 121000 is identical to 120000.
+   │
+   │ tests/Feature/Incident/RefreshRegressionTest.php:195
+   │ tests/Feature/Incident/RefreshRegressionTest.php:125
+   │
+ ✘ An older revision arriving last does not overwrite newer data
+   │
+   │ likes
+   │ Failed asserting that 120000 is identical to 121000.
+   │
+   │ tests/Feature/Incident/RefreshRegressionTest.php:181
+   │ tests/Feature/Incident/RefreshRegressionTest.php:138
+   │
+ ✘ Handling the same answer twice is harmless
+   │
+   │ likes
+   │ Failed asserting that 0 is identical to 121000.
+   │
+   │ tests/Feature/Incident/RefreshRegressionTest.php:181
+   │ tests/Feature/Incident/RefreshRegressionTest.php:149
+   │
+
+FAILURES!
+Tests: 19, Assertions: 28, Failures: 17.
