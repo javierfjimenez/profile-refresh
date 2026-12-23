@@ -5,6 +5,8 @@ namespace App\Console\Commands;
 use App\Legacy\BrokenRefreshHandler;
 use App\Models\Account;
 use App\Models\Profile;
+use App\Profiles\RefreshHandler;
+use App\Profiles\SafeRefreshHandler;
 use App\Support\ResponseFixture;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
@@ -17,9 +19,10 @@ use Illuminate\Support\Facades\DB;
  */
 class ReproduceBrokenHandler extends Command
 {
-    protected $signature = 'incident:broken-handler';
+    protected $signature = 'incident:broken-handler
+        {--handler=broken : broken (the incident) or safe (the fix), same cases}';
 
-    protected $description = 'Show what the broken handler stores for each incident response';
+    protected $description = 'Show what a handler stores for each incident response';
 
     /** [label, fixture, starting likes, starting revision] */
     private const CASES = [
@@ -30,9 +33,21 @@ class ReproduceBrokenHandler extends Command
         ['old answer arrives late',  'incident/old-format',         121000, 11],
     ];
 
-    public function handle(BrokenRefreshHandler $handler): int
+    public function handle(): int
     {
+        $handler = match ($this->option('handler')) {
+            'broken' => new BrokenRefreshHandler,
+            'safe' => app(SafeRefreshHandler::class),
+            default => null,
+        };
+        if (! $handler instanceof RefreshHandler) {
+            $this->error('--handler must be broken or safe');
+
+            return self::INVALID;
+        }
+
         $this->useScratchDatabase();
+        $this->line('Handler: '.class_basename($handler));
 
         $account = Account::create(['name' => 'incident-demo']);
         $lastSuccess = Carbon::parse('2026-12-20 09:00:00');

@@ -4,6 +4,8 @@ namespace App\Providers;
 
 use App\Profiles\FansApiSource;
 use App\Profiles\ProfileSource;
+use App\Profiles\RefreshHandler;
+use App\Profiles\SafeRefreshHandler;
 use Illuminate\Http\Client\Factory as Http;
 use Illuminate\Support\ServiceProvider;
 
@@ -19,6 +21,8 @@ class AppServiceProvider extends ServiceProvider
             (string) config('services.fansapi.base_url'),
             config('services.fansapi.key'),
         ));
+
+        $this->app->bind(RefreshHandler::class, SafeRefreshHandler::class);
     }
 
     /**

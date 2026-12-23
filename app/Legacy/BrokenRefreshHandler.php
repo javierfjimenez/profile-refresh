@@ -14,9 +14,18 @@ use App\Profiles\RefreshHandler;
  * - defaults a missing value to 0
  * - ignores the HTTP status and marks every response as a successful refresh
  * - writes the response's revision without comparing it with the stored one
+ *
+ * It refuses to exist in production, and nothing binds it in the container.
  */
 final class BrokenRefreshHandler implements RefreshHandler
 {
+    public function __construct()
+    {
+        if (app()->isProduction()) {
+            throw new \LogicException('BrokenRefreshHandler is a reproduction of the incident and cannot run in production.');
+        }
+    }
+
     public function handle(Profile $profile, FetchResult $result): void
     {
         $json = json_decode($result->body, true) ?? [];

@@ -2,8 +2,8 @@
 
 namespace Tests\Feature\Incident;
 
-use App\Legacy\BrokenRefreshHandler;
 use App\Profiles\RefreshHandler;
+use App\Profiles\SafeRefreshHandler;
 use App\Models\Account;
 use App\Models\Profile;
 use App\Profiles\FetchResult;
@@ -16,8 +16,9 @@ use Tests\TestCase;
 /**
  * Regression tests for the incident. They describe the CORRECT behaviour.
  *
- * Phase 2: they run against BrokenRefreshHandler and are expected to fail.
- * Phase 3 replaces handler() with the fixed code; no assertion may be weakened.
+ * Phase 2 ran them against BrokenRefreshHandler: 17 of 19 failed
+ * (docs/evidence/03-failing-tests.txt). Since phase 3 they run against the
+ * fix. Only handler() changed; no assertion was weakened.
  */
 class RefreshRegressionTest extends TestCase
 {
@@ -29,7 +30,7 @@ class RefreshRegressionTest extends TestCase
 
     protected function handler(): RefreshHandler
     {
-        return new BrokenRefreshHandler;
+        return app(SafeRefreshHandler::class);
     }
 
     protected function setUp(): void
