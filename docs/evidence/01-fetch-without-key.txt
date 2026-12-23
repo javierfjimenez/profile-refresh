@@ -1,0 +1,3 @@
+$ php artisan profile:fetch madison420ivy   # before the API key was available
+FANSAPI_KEY is not set. Add it to .env; it is never read from the command line.
+exit code: 1

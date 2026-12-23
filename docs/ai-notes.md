@@ -41,3 +41,18 @@ and what was checked. Source material for `AI.md`.
 - The plan placed the project in `~/Herd/profile-refresh`. Javier asked for it
   in `~/Documents/Projects/Portafolio/profile-refresh` instead. The folder was
   moved (history kept), caches cleared and the test suite re-run: 2 passed.
+
+## Phase 1: plan vs. FansAPI docs (see `docs/fansapi-api.md`)
+
+- The plan guessed `data.favoritedCount` for likes. The docs list both
+  `favoritedCount` and `favoritesCount` without explaining them. Still to be
+  confirmed against the public profile with a live call.
+- The plan's derived revision uses `_meta._cache.cached_at`. The docs show that
+  field only on cache hits, and it is the provider's clock, while the request
+  start is our clock. Mixing both under one source can misorder observations.
+- No `Retry-After` is documented for 429, which matches the incident in the task.
+- `fresh=true` is opt-in (`--fresh`) because its credit cost is not documented
+  and the free plan has 100 credits.
+- Javier's `.env` had an empty `APP_KEY` after the update (likely copied from
+  `.env.example`). Regenerated with `php artisan key:generate`; the value was
+  never printed.
