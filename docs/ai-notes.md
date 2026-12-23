@@ -35,3 +35,9 @@ and what was checked. Source material for `AI.md`.
   500 with an empty body, the before/after metrics and the replay after a write.
 - **Scout:** required in "Setup", while "search" is listed as not required.
   Kept at minimal use (`profile:search`).
+
+## Project location
+
+- The plan placed the project in `~/Herd/profile-refresh`. Javier asked for it
+  in `~/Documents/Projects/Portafolio/profile-refresh` instead. The folder was
+  moved (history kept), caches cleared and the test suite re-run: 2 passed.
