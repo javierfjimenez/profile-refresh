@@ -1,0 +1,6 @@
+{
+    "_comment": "500 with an empty body.",
+    "status": 500,
+    "headers": {},
+    "raw": ""
+}

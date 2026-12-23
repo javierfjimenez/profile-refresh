@@ -1,0 +1,6 @@
+{
+    "_comment": "Before the upstream change: likes at the top level.",
+    "status": 200,
+    "headers": {"Content-Type": "application/json"},
+    "json": {"likes": 120000, "revision": 10}
+}

@@ -75,3 +75,13 @@ and what was checked. Source material for `AI.md`.
   matching `favoritedCount`; photo, video, post, media and stream counts match
   too. `reactedCount` has the same value, so the choice of `favoritedCount`
   rests on the field name in the FansAPI docs, not on this data.
+
+## Phase 2: reproducing the incident
+
+- **Assumption, not in the task:** the broken handler also writes the
+  response's `revision` without comparing it. The task only says it reads
+  top-level `likes`, defaults to 0 and marks every response a success. Without
+  this assumption the "older response arrives last" case could not overwrite
+  data in the reproduction. Stated in the handler's docblock.
+- A model relation named `refresh()` would have shadowed Eloquent's own
+  `Model::refresh()`; renamed to `refreshRequest()`.

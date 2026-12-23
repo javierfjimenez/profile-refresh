@@ -1,0 +1,6 @@
+{
+    "_comment": "After the upstream change: likes moved inside profile.",
+    "status": 200,
+    "headers": {"Content-Type": "application/json"},
+    "json": {"profile": {"likes": 121000}, "revision": 11}
+}

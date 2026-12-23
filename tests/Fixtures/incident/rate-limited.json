@@ -1,0 +1,6 @@
+{
+    "_comment": "429 without a Retry-After header.",
+    "status": 429,
+    "headers": {"Content-Type": "application/json"},
+    "json": {"error": "Too Many Requests"}
+}
