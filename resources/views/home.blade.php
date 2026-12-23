@@ -33,6 +33,7 @@
         .badge.pending { background: #fdf3e1; color: var(--warn); }
         .badge.failed, .badge.expired { background: #fbe7e7; color: var(--bad); }
         .fail { color: var(--bad); font-size: 12px; }
+        .progress { color: var(--warn); font-size: 12px; }
         a { color: var(--accent); text-decoration: none; }
         a:hover { text-decoration: underline; }
         .notice { margin-bottom: 16px; padding: 10px 14px; border: 1px solid #f1d9a7; border-radius: 10px; background: #fdf6e7; color: #7a5410; }
@@ -88,8 +89,8 @@
                         </td>
                         <td class="muted">{{ $profile->account->name }}</td>
                         <td class="num likes">{{ $profile->likes === null ? '—' : number_format($profile->likes) }}</td>
-                        <td title="{{ $profile->last_success_at }}">{{ $profile->last_success_at?->diffForHumans() ?? '—' }}</td>
-                        <td title="{{ $profile->next_refresh_at }}">{{ $profile->next_refresh_at?->diffForHumans() ?? '—' }}</td>
+                        <td class="success" title="{{ $profile->last_success_at }}">{{ $profile->last_success_at?->diffForHumans() ?? '—' }}</td>
+                        <td class="next" title="{{ $profile->next_refresh_at }}">{{ $profile->next_refresh_at?->diffForHumans() ?? '—' }}</td>
                         <td class="status">
                             @if ($refresh)
                                 <span class="badge {{ $refresh->status }}">{{ $refresh->status }}</span>
@@ -123,7 +124,21 @@
 </main>
 
 <script>
-    // POST the refresh, then poll the profile until it leaves "pending" (about 30 s max).
+    // Same wording as Carbon's diffForHumans(): "5 minutes ago", "23 hours from now".
+    function relative(iso) {
+        if (!iso) return '—';
+        let n = Math.round((new Date(iso) - Date.now()) / 1000);
+        const suffix = n < 0 ? 'ago' : 'from now';
+        n = Math.abs(n);
+        for (const [unit, size] of [['day', 86400], ['hour', 3600], ['minute', 60], ['second', 1]]) {
+            if (n >= size || unit === 'second') {
+                const v = Math.max(1, Math.floor(n / size));
+                return `${v} ${unit}${v === 1 ? '' : 's'} ${suffix}`;
+            }
+        }
+    }
+
+    // POST the refresh, then poll until it leaves "pending". Retries with backoff can take minutes.
     async function refreshProfile(button) {
         const row = button.closest('tr');
         const user = encodeURIComponent(row.dataset.username);
@@ -131,26 +146,38 @@
         const json = { headers: { Accept: 'application/json' } };
         const show = (status, detail) => {
             cell.replaceChildren();
-            const badge = Object.assign(document.createElement('span'), { className: `badge ${status}`, textContent: status });
-            cell.append(badge);
-            if (detail) cell.append(Object.assign(document.createElement('div'), { className: 'fail', textContent: detail }));
+            cell.append(Object.assign(document.createElement('span'), { className: `badge ${status}`, textContent: status }));
+            if (detail) cell.append(Object.assign(document.createElement('div'), { className: status === 'pending' ? 'progress' : 'fail', textContent: detail }));
+        };
+        const progress = refresh => {
+            const last = refresh.attempts.at(-1);
+            return refresh.upstream_attempts === 0 ? 'queued' : `retrying · ${refresh.upstream_attempts} ${refresh.upstream_attempts === 1 ? 'call' : 'calls'} · last: ${last?.outcome ?? '?'}`;
+        };
+        const fill = profile => {
+            row.querySelector('.likes').textContent = profile.likes === null ? '—' : profile.likes.toLocaleString('en-US');
+            for (const [cls, iso] of [['.success', profile.last_success_at], ['.next', profile.next_refresh_at]]) {
+                Object.assign(row.querySelector(cls), { textContent: relative(iso), title: iso ?? '' });
+            }
         };
 
         button.disabled = true;
         try {
             const res = await fetch(`/api/profiles/${user}/refresh`, { method: 'POST', ...json });
             if (!res.ok) return show('failed', res.status === 429 ? 'too many requests' : `HTTP ${res.status}`);
+            show('pending', 'queued');
 
-            for (let i = 0; i < 30; i++) {
-                await new Promise(r => setTimeout(r, 1000));
+            for (const started = Date.now(); Date.now() - started < 5 * 60 * 1000;) {
+                await new Promise(r => setTimeout(r, Math.min(5000, 1000 + (Date.now() - started) / 10)));
                 const { data } = await (await fetch(`/api/profiles/${user}`, json)).json();
-                show(data.last_refresh.status, data.last_refresh.failure_code);
-                if (data.last_refresh.status !== 'pending') {
-                    row.querySelector('.likes').textContent = data.likes === null ? '—' : data.likes.toLocaleString('en-US');
-                    return;
+                const refresh = data.last_refresh;
+                if (refresh.status === 'pending') {
+                    show('pending', progress(refresh));
+                    continue;
                 }
+                show(refresh.status, refresh.failure_code);
+                return fill(data);
             }
-            show('pending', 'still queued: is Horizon running? reload later');
+            show('pending', 'still queued after 5 min: is Horizon running? reload later');
         } catch {
             show('failed', 'network error');
         } finally {
