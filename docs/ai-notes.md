@@ -133,3 +133,22 @@ and what was checked. Source material for `AI.md`.
 - **Commit mistake caught:** a shell variable holding several paths was not
   split by zsh, so three planned commits landed as one. Undone locally (not
   pushed) and recommitted separately.
+
+## Phase 5: live profile through the queue
+
+- **Bug caught:** `Carbon::parse('')` returns the current time instead of
+  failing, so a cache hit with an empty `cached_at` would have become "now"
+  and won over newer data. `cached_at` is checked before parsing; covered by a
+  test.
+- **Bug caught:** the first `--queue` version relied on `wasRecentlyCreated`,
+  which is never set on a model loaded with `find()`; it would never have
+  dispatched. Rewritten to use the return value of `request()`.
+- **Test mistake caught:** `Http::fake()` adds stubs and the first match wins,
+  so re-faking inside a test kept returning the 200 fixture. Switched to a
+  sequence.
+- **Decision:** the parser takes the profile's source, it does not guess the
+  shape from the body; `profiles.source` keeps the two revision kinds apart.
+- **Decision:** a FansAPI answer whose `data.username` differs from the
+  requested profile is rejected.
+- **Not verified:** a cache-miss response (`is_cached: false`) from the real API.
+  Only cache hits were observed; the miss path is tested with a modified fixture.

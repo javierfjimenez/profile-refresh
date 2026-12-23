@@ -2,15 +2,20 @@
 
 namespace App\Profiles;
 
+use Carbon\CarbonImmutable;
+use Throwable;
+
 /**
- * Pure validation, no I/O.
- * Shapes: {"likes": n, "revision": r} and {"profile": {"likes": n}, "revision": r}.
- * likes: JSON int >= 0 (numeric strings rejected on purpose). Both shapes
- * present must agree. revision: required int >= 0. Only HTTP 200 is parsed.
+ * Pure validation, no I/O. Only HTTP 200 with a JSON object is parsed.
+ * exercise: {"likes": n, "revision": r} | {"profile": {"likes": n}, "revision": r};
+ *   both shapes present must agree; revision required int >= 0.
+ * fansapi:  {"data": {"favoritedCount": n, ...}, "_meta": {"_cache": {...}}};
+ *   no upstream revision, so revision = observation time in ms (see fansApi()).
+ * likes: JSON int >= 0; numeric strings rejected on purpose.
  */
 final class ProfileParser
 {
-    public function parse(FetchResult $result): ParsedProfile|ParseFailure
+    public function parse(FetchResult $result, string $source = 'exercise', ?string $username = null): ParsedProfile|ParseFailure
     {
         if ($result->status !== 200) {
             return $this->statusFailure($result);
@@ -19,6 +24,10 @@ final class ProfileParser
         $json = $result->json();
         if ($json === null) {
             return $this->invalid('body is not a JSON object');
+        }
+
+        if ($source === 'fansapi') {
+            return $this->fansApi($json, $result, $username);
         }
 
         $likes = $this->likes($json);
@@ -35,6 +44,59 @@ final class ProfileParser
         }
 
         return new ParsedProfile(likes: $likes, revision: $revision, payload: $json);
+    }
+
+    /**
+     * Revision = when the data was observed: `_meta._cache.cached_at` on a
+     * cache hit, else the request start. Clock-based (provider clock for hits,
+     * ours otherwise), so weaker than a provider revision.
+     *
+     * @param  array<string, mixed>  $json
+     */
+    private function fansApi(array $json, FetchResult $result, ?string $username): ParsedProfile|ParseFailure
+    {
+        $data = $json['data'] ?? null;
+        if (! is_array($data) || array_is_list($data)) {
+            return $this->invalid('data is not an object');
+        }
+
+        if (! array_key_exists('favoritedCount', $data)) {
+            return $this->invalid('data.favoritedCount is missing');
+        }
+        if (! is_int($data['favoritedCount'])) {
+            return $this->invalid('data.favoritedCount is not an integer');
+        }
+        if ($data['favoritedCount'] < 0) {
+            return $this->invalid('data.favoritedCount is negative');
+        }
+
+        if ($username !== null && strcasecmp((string) ($data['username'] ?? ''), $username) !== 0) {
+            return $this->invalid('data.username does not match the requested profile');
+        }
+
+        $cache = $json['_meta']['_cache'] ?? [];
+        $revision = $result->startedAtMs;
+
+        if (($cache['is_cached'] ?? false) === true) {
+            $cachedAt = $cache['cached_at'] ?? null;
+            // Checked before parsing: Carbon::parse('') returns "now".
+            if (! is_string($cachedAt) || ! preg_match('/^\d{4}-\d{2}-\d{2}T/', $cachedAt)) {
+                return $this->invalid('cached response without a valid _meta._cache.cached_at');
+            }
+            try {
+                $revision = (int) CarbonImmutable::parse($cachedAt)->getPreciseTimestamp(3);
+            } catch (Throwable) {
+                return $this->invalid('cached response without a valid _meta._cache.cached_at');
+            }
+        }
+
+        return new ParsedProfile(
+            likes: $data['favoritedCount'],
+            revision: $revision,
+            payload: $data,
+            name: is_string($data['name'] ?? null) ? $data['name'] : null,
+            upstreamId: isset($data['id']) && is_scalar($data['id']) ? (string) $data['id'] : null,
+        );
     }
 
     /**

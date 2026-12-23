@@ -5,9 +5,12 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Laravel\Scout\Searchable;
 
 class Profile extends Model
 {
+    use Searchable;
+
     protected $fillable = [
         'account_id', 'username', 'source', 'upstream_id', 'name', 'likes', 'revision', 'data',
         'last_attempt_at', 'last_success_at', 'last_failure_at', 'last_failure_code',
@@ -25,6 +28,12 @@ class Profile extends Model
             'last_failure_at' => 'immutable_datetime',
             'next_refresh_at' => 'immutable_datetime',
         ];
+    }
+
+    /** Scout database engine: LIKE on these columns. */
+    public function toSearchableArray(): array
+    {
+        return ['username' => $this->username, 'name' => $this->name];
     }
 
     public function account(): BelongsTo

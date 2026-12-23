@@ -2,19 +2,26 @@
 
 namespace App\Console\Commands;
 
+use App\Models\Account;
+use App\Models\Refresh;
 use App\Profiles\FixtureSanitizer;
 use App\Profiles\MissingApiKey;
 use App\Profiles\ProfileSource;
+use App\Profiles\RefreshScheduler;
+use App\Refresh\RefreshDispatcher;
 use Illuminate\Console\Command;
 use Illuminate\Support\Arr;
 
-/** Queries the upstream once and prints the result; stores nothing. */
+/** Prints one upstream answer (stores nothing), or with --queue stores it through Horizon. */
 class FetchProfile extends Command
 {
     protected $signature = 'profile:fetch
         {username : OnlyFans username, e.g. madison420ivy}
         {--fresh : Ask FansAPI to bypass its 24 h cache (costs a credit)}
-        {--fixture : Save the sanitized 200 response to tests/Fixtures/fansapi/{username}.json}';
+        {--fixture : Save the sanitized 200 response to tests/Fixtures/fansapi/{username}.json}
+        {--queue : Track the profile and refresh it through the queue instead}
+        {--account=fansapi : Account for --queue}
+        {--wait=0 : With --queue, seconds to wait for the refresh to finish}';
 
     protected $description = 'Fetch one profile from the upstream and print the main fields';
 
@@ -28,6 +35,10 @@ class FetchProfile extends Command
     public function handle(ProfileSource $source, FixtureSanitizer $sanitizer): int
     {
         $username = (string) $this->argument('username');
+
+        if ($this->option('queue')) {
+            return $this->queue($username);
+        }
 
         try {
             $result = $source->fetch($username, (bool) $this->option('fresh'));
@@ -83,6 +94,45 @@ class FetchProfile extends Command
         }
 
         return $result->status === 200 && $json !== null ? self::SUCCESS : self::FAILURE;
+    }
+
+    private function queue(string $username): int
+    {
+        $scheduler = app(RefreshScheduler::class);
+        $account = Account::firstOrCreate(['name' => $this->option('account')]);
+        $profile = $scheduler->track($account, $username, 'fansapi');
+
+        if ($profile->source !== 'fansapi') {
+            $this->error("Profile already tracked with source [{$profile->source}].");
+
+            return self::FAILURE;
+        }
+
+        if ($refresh = $scheduler->request($profile)) {
+            app(RefreshDispatcher::class)->dispatch($refresh);
+            $this->info("queued refresh {$refresh->id}");
+        } else {
+            $refresh = Refresh::where('active_key', $profile->id)->firstOrFail();
+            $this->warn("refresh {$refresh->id} already pending");
+        }
+
+        $deadline = microtime(true) + (int) $this->option('wait');
+        while ($refresh->refresh()->status === Refresh::PENDING && microtime(true) < $deadline) {
+            usleep(250_000);
+        }
+
+        $profile->refresh();
+        $this->table(['field', 'value'], [
+            ['refresh_status', $refresh->status],
+            ['refresh_failure', $refresh->failure_code ?? '-'],
+            ['upstream_calls', $refresh->upstream_attempts],
+            ['likes', $profile->likes ?? '-'],
+            ['revision', $profile->revision ?? '-'],
+            ['last_success_at', $profile->last_success_at?->toIso8601String() ?? '-'],
+            ['next_refresh_at', $profile->next_refresh_at?->toIso8601String() ?? '-'],
+        ]);
+
+        return $refresh->status === Refresh::SUCCEEDED ? self::SUCCESS : self::FAILURE;
     }
 
     private function scalar(mixed $value): string

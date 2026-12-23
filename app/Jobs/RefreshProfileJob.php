@@ -136,7 +136,7 @@ class RefreshProfileJob implements ShouldQueue
     ): void {
         $profile = $refresh->profile;
         $result = $sources->for($profile->source)->fetch($profile->username);
-        $parsed = $parser->parse($result);
+        $parsed = $parser->parse($result, $profile->source, $profile->username);
 
         $decision = $parsed instanceof ParseFailure
             ? $policy->decide($parsed, $refresh, $result->retryAfterSeconds, $gate->strikes($refresh->account_id))

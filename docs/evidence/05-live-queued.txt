@@ -1,0 +1,67 @@
+# Live FansAPI profile through Horizon, 2026-12-23T20:42:40Z. 4 Horizon processes. One API call, not fresh.
+
+$ php artisan profile:fetch madison420ivy --queue --wait=30
+queued refresh 01a2a4a4-4b7d-733f-9250-fa0269ecdfeb
++-----------------+---------------------------+
+| field | value |
++-----------------+---------------------------+
+| refresh_status | succeeded |
+| refresh_failure | - |
+| upstream_calls | 1 |
+| likes | 617505 |
+| revision | 1798050783000 |
+| last_success_at | 2026-12-23T20:42:43+00:00 |
+| next_refresh_at | 2026-12-24T20:42:43+00:00 |
++-----------------+---------------------------+
+exit code: 0
+
+$ php artisan profile:show madison420ivy
++-----------------+---------------------------+
+| field | value |
++-----------------+---------------------------+
+| username | madison420ivy |
+| name | Madison Ivy |
+| upstream_id | 5140520 |
+| account | fansapi |
+| source | fansapi |
+| likes | 617505 |
+| revision | 1798050783000 |
+| last_attempt_at | 2026-12-23T20:42:43+00:00 |
+| last_success_at | 2026-12-23T20:42:43+00:00 |
+| last_failure_at | - |
+| last_failure | - |
+| next_refresh_at | 2026-12-24T20:42:43+00:00 |
+| stored_fields | 89 |
++-----------------+---------------------------+
+Last refresh 01a2a4a4-4b7d-733f-9250-fa0269ecdfeb: succeeded
++---------------------+----------+---------+------+---------------+------+-------------+
+| at | delivery | outcome | http | revision | ms | retry_delay |
++---------------------+----------+---------+------+---------------+------+-------------+
+| 2026-12-23 20:42:43 | 1 | applied | 200 | 1798050783000 | 1723 | - |
++---------------------+----------+---------+------+---------------+------+-------------+
+
+$ php artisan profile:search madison
++---------------+-------------+--------+---------------------------+
+| username | name | likes | last_success_at |
++---------------+-------------+--------+---------------------------+
+| madison420ivy | Madison Ivy | 617505 | 2026-12-23T20:42:43+00:00 |
++---------------+-------------+--------+---------------------------+
+
+## Horizon worker memory after the job (ps, RSS in MB)
+pid 42140  rss 70.6 MB  /Users/javier/Library/Application Support/Herd/bin/php85 artisan
+pid 42141  rss 55.9 MB  /Users/javier/Library/Application Support/Herd/bin/php85 artisan
+pid 42142  rss 55.9 MB  /Users/javier/Library/Application Support/Herd/bin/php85 artisan
+pid 42143  rss 55.9 MB  /Users/javier/Library/Application Support/Herd/bin/php85 artisan
+
+## refresh.log lines for this refresh
+{"event":"refresh.queued","profile_id":7,"refresh_id":"01a2a4a4-4b7d-733f-9250-fa0269ecdfeb"}
+{"event":"refresh.finished","profile_id":7,"refresh_id":"01a2a4a4-4b7d-733f-9250-fa0269ecdfeb","job_uuid":"2ade4ff9-690b-4559-b199-adbf54d984d5","delivery":1,"upstream_attempt":1,"outcome":"applied","http_status":200,"duration_ms":1723,"revision":1798050783000,"reason":null}
+
+## Notes
+- revision 1798050783000 = 2026-12-23T18:33:03Z = _meta._cache.cached_at, so this was a
+  FansAPI cache hit (0 credits per their docs). The job does not store _meta, so the
+  credit count is inferred, not measured. The direct fetch in 01-live-fetch.txt
+  showed _credits.used = 0 for the same cache entry.
+- likes 617505 > 100,000, so next_refresh_at = last_success_at + 24 h.
+- Memory: each Horizon worker is a long-lived process (56-71 MB RSS incl. PHP and
+  Laravel); one profile response is about 4.6 KB and is decoded once.

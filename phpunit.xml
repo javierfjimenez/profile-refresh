@@ -35,6 +35,7 @@
         <env name="FANSAPI_KEY" value=""/>
         <env name="EXERCISE_UPSTREAM_URL" value="http://exercise.test"/>
         <env name="REDIS_DB" value="15"/>
+        <env name="SCOUT_DRIVER" value="database"/>
         <env name="REFRESH_LOG_PATH" value="storage/logs/refresh-testing.log"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
     </php>
