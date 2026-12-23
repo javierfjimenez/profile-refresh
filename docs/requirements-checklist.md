@@ -47,7 +47,7 @@ where it is met and the evidence. ✅ done · ⚠️ partial or documented limit
 | ✅ | Last attempt, last success and failure details distinguishable | `last_attempt_at`, `last_success_at`, `last_failure_*`, `refresh_attempts` | `ProfileWriterTest`, `profile:show` |
 | ✅ | > 100,000 likes every 24 h, others 72 h, exactly 100,000 → 72 h | `RefreshScheduler::intervalHours` | `RefreshSchedulerTest` |
 | ✅ | Do not re-schedule work that is already pending | unique `refreshes.active_key`; `requestDue` skips pending | `RefreshSchedulerTest` |
-| ✅ | Focused tests (format bug, failed requests, duplicate execution, older response last), run, results included | `tests/` | [08-final-test-run.txt](evidence/08-final-test-run.txt) (175 tests) |
+| ✅ | Focused tests (format bug, failed requests, duplicate execution, older response last), run, results included | `tests/` | [08-final-test-run.txt](evidence/08-final-test-run.txt) (177 tests) |
 
 ## 2. Keep the queue moving
 

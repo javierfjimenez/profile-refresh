@@ -4,7 +4,7 @@ PHPUnit 12.5.50 by Sebastian Bergmann and contributors.
 Runtime:       PHP 8.5.13
 Configuration: phpunit.xml
 
-Time: 00:04.363, Memory: 69.00 MB
+Time: 00:03.810, Memory: 69.00 MB
 
 Account Gate (Tests\Feature\Refresh\AccountGate)
  ✔ An account starts open
@@ -99,6 +99,8 @@ Home Page (Tests\Feature\Http\HomePage)
  ✔ Lists profiles by likes with last refresh status
  ✔ Search uses scout
  ✔ Output is escaped
+ ✔ Warns when horizon is not running
+ ✔ The page still loads when redis is down
 
 Legacy Refresh Job (Tests\Feature\Incident\LegacyRefreshJob)
  ✔ It reproduces the incident in the workload
@@ -225,4 +227,4 @@ Timeout Order (Tests\Unit\Refresh\TimeoutOrder)
  ✔ Locks outlive the job but not retry after
  ✔ Horizon runs a fixed pool
 
-OK (175 tests, 9014 assertions)
+OK (177 tests, 9020 assertions)

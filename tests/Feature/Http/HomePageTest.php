@@ -6,6 +6,8 @@ use App\Models\Account;
 use App\Models\Profile;
 use App\Profiles\RefreshScheduler;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Horizon\Contracts\MasterSupervisorRepository;
+use Mockery;
 use Tests\TestCase;
 
 class HomePageTest extends TestCase
@@ -52,5 +54,27 @@ class HomePageTest extends TestCase
         $this->profile('x', '<script>alert(1)</script>', 1);
 
         $this->get('/')->assertOk()->assertDontSee('<script>alert(1)</script>', false);
+    }
+
+    public function test_warns_when_horizon_is_not_running(): void
+    {
+        $this->horizon([]);
+        $this->get('/')->assertOk()->assertSee('Horizon is not running');
+
+        $this->horizon([(object) ['name' => 'master']]);
+        $this->get('/')->assertOk()->assertDontSee('Horizon is not running');
+    }
+
+    public function test_the_page_still_loads_when_redis_is_down(): void
+    {
+        $this->app->instance(MasterSupervisorRepository::class, Mockery::mock(MasterSupervisorRepository::class)
+            ->shouldReceive('all')->andThrow(new \RedisException('Connection refused'))->getMock());
+
+        $this->get('/')->assertOk()->assertSee('Horizon is not running');
+    }
+
+    private function horizon(array $supervisors): void
+    {
+        $this->app->instance(MasterSupervisorRepository::class, Mockery::mock(MasterSupervisorRepository::class, ['all' => $supervisors]));
     }
 }

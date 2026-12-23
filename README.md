@@ -70,7 +70,7 @@ php artisan profile:show demo-001
 
 ```sh
 docker compose up -d              # first: the job, account gate and replay tests use Redis (database 15)
-php artisan test                  # 175 tests, about 5 s; none call the real API
+php artisan test                  # 177 tests, about 5 s; none call the real API
 vendor/bin/phpunit --testdox      # readable list, as in docs/evidence/08-final-test-run.txt
 php artisan test --filter=RefreshRegressionTest   # one class or test name
 ```

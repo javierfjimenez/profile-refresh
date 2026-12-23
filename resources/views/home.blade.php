@@ -35,6 +35,7 @@
         .fail { color: var(--bad); font-size: 12px; }
         a { color: var(--accent); text-decoration: none; }
         a:hover { text-decoration: underline; }
+        .notice { margin-bottom: 16px; padding: 10px 14px; border: 1px solid #f1d9a7; border-radius: 10px; background: #fdf6e7; color: #7a5410; }
         .empty { padding: 40px 20px; text-align: center; color: var(--muted); }
         code { background: #eef0f4; padding: 1px 6px; border-radius: 4px; font-size: 13px; }
         .pager { display: flex; justify-content: space-between; margin-top: 12px; color: var(--muted); font-size: 13px; }
@@ -55,6 +56,10 @@
             @if ($q !== '')<a href="{{ route('home') }}">Clear</a>@endif
         </form>
     </header>
+
+    @unless ($horizonRunning)
+        <div class="notice">Horizon is not running, so refreshes will stay <strong>pending</strong>. Start it with <code>php artisan horizon</code>.</div>
+    @endunless
 
     <div class="card">
         @if ($profiles->isEmpty())
@@ -145,6 +150,7 @@
                     return;
                 }
             }
+            show('pending', 'still queued: is Horizon running? reload later');
         } catch {
             show('failed', 'network error');
         } finally {
