@@ -85,3 +85,25 @@ and what was checked. Source material for `AI.md`.
   data in the reproduction. Stated in the handler's docblock.
 - A model relation named `refresh()` would have shadowed Eloquent's own
   `Model::refresh()`; renamed to `refreshRequest()`.
+
+## Phase 3: protecting the data
+
+- **Plan correction applied:** refreshes and profiles are created with
+  `INSERT ... ON CONFLICT (column) DO NOTHING` instead of `insertOrIgnore`.
+  In SQLite `INSERT OR IGNORE` also hides NOT NULL and foreign key errors.
+- **Decision on an ambiguity in the plan:** `revision_conflict` closes the
+  refresh as `failed` (no retry: retrying the same revision cannot fix it);
+  `unchanged` closes it as `succeeded`.
+- **Failures leave the refresh pending.** Whether to retry belongs to the job
+  (phase 4); the writer only records the attempt and the counters.
+- **First version of the concurrency test was flaky by design:** it asserted
+  that both processes won at least one write, which depends on luck. Replaced
+  with an assertion that the two write windows overlap in time. Ran 8 times,
+  all green.
+- **What the race shows:** with the safe handler the final row is always
+  revision 200 (the newest) with likes 200000 (its own value). With the broken
+  handler the same race ended on revision 101: an older answer won.
+- **What it does not show:** only SQLite on one machine. With PostgreSQL the
+  same conditional UPDATE is the guarantee, but the follow-up reads that label
+  an outcome `unchanged` / `stale` could see a concurrent commit; the data
+  stays correct, only the label could differ.

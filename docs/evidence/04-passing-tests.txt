@@ -1,0 +1,163 @@
+$ vendor/bin/phpunit --testdox
+PHPUnit 12.5.50 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.5.13
+Configuration: phpunit.xml
+
+Time: 00:02.735, Memory: 58.50 MB
+
+Broken Handler Guard (Tests\Feature\Incident\BrokenHandlerGuard)
+ ✔ The broken handler cannot be built in production
+ ✔ The container resolves the safe handler
+
+Concurrent Writes (Tests\Feature\Profiles\ConcurrentWrites)
+ ✔ Two processes writing revisions at once end on the newest
+
+Example (Tests\Feature\Example)
+ ✔ The application returns a successful response
+
+Example (Tests\Unit\Example)
+ ✔ That true is true
+
+Fans Api Source (Tests\Feature\Profiles\FansApiSource)
+ ✔ It calls the profile endpoint with a bearer token
+ ✔ Fresh adds the query option
+ ✔ Http errors are returned not thrown
+ ✔ A failed connection has no status
+ ✔ It refuses to call without a key
+ ✔ It rejects usernames that could change the path
+ ✔ The timeouts keep the planned order
+
+Fetch Profile Command (Tests\Feature\Profiles\FetchProfileCommand)
+ ✔ It prints the main fields and never the key
+ ✔ An empty 500 is reported as a failure
+ ✔ A 200 that is not json is a failure
+ ✔ 402 tells the operator to stop
+ ✔ Without a key it fails before any request
+ ✔ Fixture option saves a sanitized copy
+ ✔ The real madison420ivy fixture is read without a network call
+
+Fetch Result (Tests\Unit\Profiles\FetchResult)
+ ✔ Bodies that are not a json object decode to null with data set "empty body"
+ ✔ Bodies that are not a json object decode to null with data set "whitespace"
+ ✔ Bodies that are not a json object decode to null with data set "invalid json"
+ ✔ Bodies that are not a json object decode to null with data set "json list"
+ ✔ Bodies that are not a json object decode to null with data set "json string"
+ ✔ Bodies that are not a json object decode to null with data set "json number"
+ ✔ Bodies that are not a json object decode to null with data set "html error page"
+ ✔ A json object is decoded
+ ✔ No response is distinguishable from an http error
+
+Fixture Sanitizer (Tests\Unit\Profiles\FixtureSanitizer)
+ ✔ It removes account data and signed urls
+
+Profile Parser (Tests\Unit\Profiles\ProfileParser)
+ ✔ Valid bodies are normalised with data set "old format"
+ ✔ Valid bodies are normalised with data set "new format"
+ ✔ Valid bodies are normalised with data set "explicit zero"
+ ✔ Valid bodies are normalised with data set "zero inside profile"
+ ✔ Valid bodies are normalised with data set "both formats agree"
+ ✔ Valid bodies are normalised with data set "revision zero"
+ ✔ Invalid 200 bodies are rejected with a reason with data set "empty"
+ ✔ Invalid 200 bodies are rejected with a reason with data set "invalid json"
+ ✔ Invalid 200 bodies are rejected with a reason with data set "json list"
+ ✔ Invalid 200 bodies are rejected with a reason with data set "missing likes"
+ ✔ Invalid 200 bodies are rejected with a reason with data set "empty profile"
+ ✔ Invalid 200 bodies are rejected with a reason with data set "profile is a list"
+ ✔ Invalid 200 bodies are rejected with a reason with data set "profile is a string"
+ ✔ Invalid 200 bodies are rejected with a reason with data set "null"
+ ✔ Invalid 200 bodies are rejected with a reason with data set "negative"
+ ✔ Invalid 200 bodies are rejected with a reason with data set "negative in profile"
+ ✔ Invalid 200 bodies are rejected with a reason with data set "decimal"
+ ✔ Invalid 200 bodies are rejected with a reason with data set "integral decimal"
+ ✔ Invalid 200 bodies are rejected with a reason with data set "boolean"
+ ✔ Invalid 200 bodies are rejected with a reason with data set "text"
+ ✔ Invalid 200 bodies are rejected with a reason with data set "numeric string"
+ ✔ Invalid 200 bodies are rejected with a reason with data set "disagree"
+ ✔ Invalid 200 bodies are rejected with a reason with data set "missing revision"
+ ✔ Invalid 200 bodies are rejected with a reason with data set "null revision"
+ ✔ Invalid 200 bodies are rejected with a reason with data set "string revision"
+ ✔ Invalid 200 bodies are rejected with a reason with data set "negative revision"
+ ✔ Non 200 is never parsed even with a valid body with data set #0
+ ✔ Non 200 is never parsed even with a valid body with data set #1
+ ✔ Non 200 is never parsed even with a valid body with data set #2
+ ✔ Non 200 is never parsed even with a valid body with data set #3
+ ✔ Non 200 is never parsed even with a valid body with data set #4
+ ✔ Non 200 is never parsed even with a valid body with data set #5
+ ✔ Non 200 is never parsed even with a valid body with data set #6
+ ✔ Non 200 is never parsed even with a valid body with data set #7
+ ✔ Non 200 is never parsed even with a valid body with data set #8
+ ✔ Non 200 is never parsed even with a valid body with data set #9
+ ✔ No response is a transport error
+
+Profile Writer (Tests\Feature\Profiles\ProfileWriter)
+ ✔ A newer revision is applied and scheduled by likes
+ ✔ Same revision and likes is unchanged and counts as success
+ ✔ Same revision with different likes is a conflict and changes nothing
+ ✔ An older revision is stale and supersedes the refresh
+ ✔ A success closes the refresh and records the attempt
+ ✔ Failures are counted by kind and leave the refresh pending
+ ✔ A finished refresh is not reopened by a late write
+
+Refresh Regression (Tests\Feature\Incident\RefreshRegression)
+ ✔ New format with likes inside profile is accepted
+ ✔ Old format is still accepted
+ ✔ An explicit zero is valid
+ ✔ 429 without retry after keeps the last valid profile
+ ✔ 500 with an empty body keeps the last valid profile
+ ✔ A 200 that is not json keeps the last valid profile
+ ✔ An invalid body keeps the last valid profile with data set "missing likes"
+ ✔ An invalid body keeps the last valid profile with data set "missing inside profile"
+ ✔ An invalid body keeps the last valid profile with data set "null"
+ ✔ An invalid body keeps the last valid profile with data set "negative"
+ ✔ An invalid body keeps the last valid profile with data set "negative inside profile"
+ ✔ An invalid body keeps the last valid profile with data set "decimal"
+ ✔ An invalid body keeps the last valid profile with data set "boolean"
+ ✔ An invalid body keeps the last valid profile with data set "text"
+ ✔ An invalid body keeps the last valid profile with data set "numeric string (our stricter choice)"
+ ✔ An invalid body keeps the last valid profile with data set "both formats disagree"
+ ✔ An invalid body keeps the last valid profile with data set "missing revision"
+ ✔ An older revision arriving last does not overwrite newer data
+ ✔ Handling the same answer twice is harmless
+
+Refresh Scheduler (Tests\Feature\Profiles\RefreshScheduler)
+ ✔ Refresh interval depends on likes with data set "0 likes"
+ ✔ Refresh interval depends on likes with data set "99,999"
+ ✔ Refresh interval depends on likes with data set "exactly 100,000 is in the 72 h group"
+ ✔ Refresh interval depends on likes with data set "100,001"
+ ✔ Refresh interval depends on likes with data set "121,000"
+ ✔ Tracking the same username twice creates one profile
+ ✔ Two requests for the same profile create one refresh
+ ✔ A finished refresh allows a new one
+ ✔ An expired refresh releases the profile
+ ✔ A refresh within its ttl is not expired
+ ✔ Only due profiles without pending work are requested
+ ✔ Postponing after a failure keeps last success
+
+OK (104 tests, 355 assertions)
+
+$ php artisan incident:broken-handler --handler=safe   # same cases as 02-broken-handler.txt
+Handler: SafeRefreshHandler
++----------------------------+------+----------------------+--------------+--------------------+------------------+
+| case | http | before (likes / rev) | stored after | counted as success | failure recorded |
++----------------------------+------+----------------------+--------------+--------------------+------------------+
+| old format | 200 | 120000 / r10 | 120000 / r10 | yes | no |
+| new format (profile.likes) | 200 | 120000 / r10 | 121000 / r11 | yes | no |
+| 429 without Retry-After | 429 | 120000 / r10 | 120000 / r10 | no | yes |
+| 500 with empty body | 500 | 120000 / r10 | 120000 / r10 | no | yes |
+| old answer arrives late | 200 | 121000 / r11 | 121000 / r11 | no | no |
++----------------------------+------+----------------------+--------------+--------------------+------------------+
+
+# Two real processes racing on one SQLite file (WAL, busy_timeout=5000, IMMEDIATE)
+$ tools/race-writers.sh safe
+{"journal_mode":"wal"}
+{"pid":40999,"started_at":1798056752.539124,"finished_at":1798056752.570345,"outcomes":{"applied":10,"stale":85}}
+{"pid":41000,"started_at":1798056752.539121,"finished_at":1798056752.60433,"outcomes":{"stale":94,"applied":1}}
+final: {"likes":200000,"revision":200,"profiles":1}
+
+$ tools/race-writers.sh broken
+{"journal_mode":"wal"}
+{"pid":41014,"started_at":1798056754.568453,"finished_at":1798056754.629188,"outcomes":{"written":95}}
+{"pid":41013,"started_at":1798056754.568456,"finished_at":1798056754.637631,"outcomes":{"written":95}}
+final: {"likes":101000,"revision":101,"profiles":1}
+
