@@ -70,4 +70,37 @@ class FetchProfileCommandTest extends TestCase
 
         Http::assertNothingSent();
     }
+
+    public function test_fixture_option_saves_a_sanitized_copy(): void
+    {
+        $path = base_path('tests/Fixtures/fansapi/fixture-test-user.json');
+        Http::fake(['*' => Http::response([
+            'data' => ['username' => 'fixture-test-user', 'avatar' => 'https://cdn.test/a.jpg?Signature=s'],
+            '_meta' => ['_credits' => ['balance' => 99]],
+        ])]);
+
+        try {
+            $this->artisan('profile:fetch', ['username' => 'fixture-test-user', '--fixture' => true])->assertSuccessful();
+
+            $saved = json_decode(file_get_contents($path), true);
+            $this->assertSame('https://example.invalid/redacted', $saved['data']['avatar']);
+            $this->assertArrayNotHasKey('_credits', $saved['_meta']);
+        } finally {
+            @unlink($path);
+        }
+    }
+
+    public function test_the_real_madison420ivy_fixture_is_read_without_a_network_call(): void
+    {
+        $body = file_get_contents(base_path('tests/Fixtures/fansapi/madison420ivy.json'));
+        Http::fake(['fansapi.test/api/profiles/madison420ivy' => Http::response($body, 200, ['Content-Type' => 'application/json'])]);
+
+        $json = json_decode($body, true);
+        $this->assertSame('madison420ivy', $json['data']['username']);
+        $this->assertIsInt($json['data']['favoritedCount']);
+
+        $this->artisan('profile:fetch', ['username' => 'madison420ivy'])
+            ->expectsOutputToContain((string) $json['data']['favoritedCount'])
+            ->assertSuccessful();
+    }
 }

@@ -56,3 +56,18 @@ and what was checked. Source material for `AI.md`.
 - Javier's `.env` had an empty `APP_KEY` after the update (likely copied from
   `.env.example`). Regenerated with `php artisan key:generate`; the value was
   never printed.
+
+## Phase 1: live result
+
+- First live call was run by Javier in his own terminal (HTTP 200, cached,
+  0 credits). One more cached call (0 credits) recorded the evidence and the
+  fixture.
+- The live body has a third candidate field the plan and the docs example did
+  not mention as likes: `reactedCount`, equal to `favoritedCount` (617505).
+  `favoritesCount` is 17, so it is likes given, not received.
+- `subscribersCount` and `lastSeen` are null for this profile: optional fields
+  must not be treated as required.
+- Memory: `memory_get_peak_usage(true)` reports 30 MB for the whole artisan
+  process; `/usr/bin/time -l` reports 65 MB max RSS (43.9 MB peak footprint).
+  The response itself is about 4.6 KB.
+- The fixture drops the free-text bio (`about`); no test needs it.
