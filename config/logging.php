@@ -58,6 +58,14 @@ return [
             'ignore_exceptions' => false,
         ],
 
+        // JSON lines; follow a refresh with: jq 'select(.context.refresh_id=="...")'
+        'refresh' => [
+            'driver' => 'single',
+            'path' => env('REFRESH_LOG_PATH', storage_path('logs/refresh.log')),
+            'level' => 'debug',
+            'formatter' => Monolog\Formatter\JsonFormatter::class,
+        ],
+
         'single' => [
             'driver' => 'single',
             'path' => storage_path('logs/laravel.log'),

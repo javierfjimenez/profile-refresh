@@ -107,3 +107,29 @@ and what was checked. Source material for `AI.md`.
   same conditional UPDATE is the guarantee, but the follow-up reads that label
   an outcome `unchanged` / `stale` could see a concurrent commit; the data
   stays correct, only the label could differ.
+
+## Phase 4: queue, retries and isolation
+
+- **Plan gap:** a cap on `attempts()` cannot tell a worker crash from a
+  release (both increment it). Crashes are counted instead as deliveries that
+  started but never reached `finally` (cache counter), max 3.
+- **Plan gap:** `retryUntil()` is evaluated at dispatch and stored in the
+  payload, so the job carries the refresh's `expires_at` as a constructor
+  argument.
+- **Bug caught in my own config edit:** the first rewrite of
+  `config/horizon.php` cut the `environments` array in the middle and the app
+  stopped booting. Found by running the suite, fixed before commit.
+- **Test helper name clash:** a test helper called `run()` collided with
+  PHPUnit's final `TestCase::run()`. Renamed.
+- **Horizon pool:** `balance=simple` with min = max = 4 processes; `auto`
+  would scale and make workload runs not repeatable. Checked in Horizon's
+  `SupervisorOptions` that `simple` disables auto-scaling.
+- **Known limit:** paused jobs are released and re-fetched from Redis until the
+  pause ends. With millions of paused jobs that churn costs Redis and worker
+  time; the next step would be to admit only a bounded number of jobs per
+  account into Redis and keep the rest in the database.
+- **Tests need Redis** (database 15, flushed per test). They skip, not fail,
+  when Redis is down.
+- **Commit mistake caught:** a shell variable holding several paths was not
+  split by zsh, so three planned commits landed as one. Undone locally (not
+  pushed) and recommitted separately.

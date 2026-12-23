@@ -9,25 +9,21 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
-/**
- * Decides when profiles are refreshed and makes sure each profile has at most
- * one pending refresh.
- */
+/** Refresh intervals and refresh rows (at most one pending per profile). */
 final class RefreshScheduler
 {
-    /** Strictly above this many likes: refresh every 24 h. At or below: 72 h. */
+    /** > threshold: 24 h, <= threshold: 72 h. */
     public const HIGH_LIKES_THRESHOLD = 100_000;
 
     public const HIGH_LIKES_INTERVAL_HOURS = 24;
 
     public const DEFAULT_INTERVAL_HOURS = 72;
 
-    /** After a failure that will not be retried, try again later instead of every minute. */
+    /** next_refresh_at delay after a final failure. */
     public const RETRY_AFTER_TEMPORARY_FAILURE_HOURS = 1;
 
     public const RETRY_AFTER_PERMANENT_FAILURE_HOURS = 24;
 
-    /** A pending refresh older than this is expired and the profile released. */
     public const REFRESH_TTL_MINUTES = 30;
 
     public function intervalHours(int $likes): int
@@ -42,10 +38,7 @@ final class RefreshScheduler
         return $from->addHours($this->intervalHours($likes));
     }
 
-    /**
-     * Finds or creates a profile by username. Safe under concurrency: the
-     * unique index on username decides, never a read-then-insert.
-     */
+    /** Find-or-create decided by the unique index on username (race-safe). */
     public function track(Account $account, string $username, string $source): Profile
     {
         $now = CarbonImmutable::now();
@@ -60,17 +53,13 @@ final class RefreshScheduler
         return Profile::where('username', $username)->firstOrFail();
     }
 
-    /**
-     * Creates a pending refresh unless the profile already has one.
-     * Returns null when one was already pending.
-     */
+    /** Returns null if the profile already has a pending refresh. */
     public function request(Profile $profile): ?Refresh
     {
         $now = CarbonImmutable::now();
         $id = (string) Str::uuid7();
 
-        // ON CONFLICT on active_key only: unlike INSERT OR IGNORE it does not
-        // also swallow NOT NULL or foreign key errors.
+        // Not insertOrIgnore: SQLite's OR IGNORE also hides NOT NULL / FK errors.
         $inserted = DB::affectingStatement(
             'insert into refreshes (id, account_id, profile_id, status, active_key, queued_at, expires_at, created_at, updated_at)
              values (?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -82,11 +71,7 @@ final class RefreshScheduler
         return $inserted === 1 ? Refresh::find($id) : null;
     }
 
-    /**
-     * Requests a refresh for every profile that is due and not already pending.
-     *
-     * @return list<Refresh>
-     */
+    /** @return list<Refresh> */
     public function requestDue(int $limit = 500): array
     {
         $created = [];
@@ -106,11 +91,7 @@ final class RefreshScheduler
         return $created;
     }
 
-    /**
-     * Expires pending refreshes past their deadline and releases their
-     * profiles. Covers a process dying between saving the row and dispatching
-     * the job, and jobs that never finish.
-     */
+    /** Releases profiles whose refresh was never dispatched or never finished. */
     public function expireOverdue(): int
     {
         $now = CarbonImmutable::now();
@@ -127,10 +108,7 @@ final class RefreshScheduler
             ]);
     }
 
-    /**
-     * After a final failure, push next_refresh_at forward without touching
-     * last_success_at. Otherwise the scheduler would re-request it every minute.
-     */
+    /** Keeps last_success_at; without this the scheduler would retry every minute. */
     public function postponeAfterFailure(Profile $profile, bool $permanent): void
     {
         $hours = $permanent ? self::RETRY_AFTER_PERMANENT_FAILURE_HOURS : self::RETRY_AFTER_TEMPORARY_FAILURE_HOURS;
@@ -139,5 +117,30 @@ final class RefreshScheduler
             'next_refresh_at' => CarbonImmutable::now()->addHours($hours),
             'updated_at' => CarbonImmutable::now(),
         ]);
+    }
+
+    /** Returns false if the refresh was already closed. */
+    public function failRefresh(Refresh $refresh, string $code, bool $permanent): bool
+    {
+        return DB::transaction(function () use ($refresh, $code, $permanent) {
+            $now = CarbonImmutable::now();
+
+            $closed = DB::table('refreshes')
+                ->where('id', $refresh->id)
+                ->where('status', Refresh::PENDING)
+                ->update([
+                    'status' => Refresh::FAILED,
+                    'failure_code' => $code,
+                    'active_key' => null,
+                    'finished_at' => $now,
+                    'updated_at' => $now,
+                ]);
+
+            if ($closed === 1) {
+                $this->postponeAfterFailure($refresh->profile, $permanent);
+            }
+
+            return $closed === 1;
+        });
     }
 }

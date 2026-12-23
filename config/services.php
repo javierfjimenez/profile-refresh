@@ -35,6 +35,11 @@ return [
         ],
     ],
 
+    // tools/fake-upstream.php
+    'exercise_upstream' => [
+        'base_url' => env('EXERCISE_UPSTREAM_URL', 'http://127.0.0.1:8099'),
+    ],
+
     'fansapi' => [
         'base_url' => env('FANSAPI_BASE_URL', 'https://app.fansapi.com'),
         'key' => env('FANSAPI_KEY'),

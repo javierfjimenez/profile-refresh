@@ -1,0 +1,48 @@
+# Horizon end to end, 2026-12-23. 4 Horizon processes, fake upstream with 8 workers, 100 ms latency.
+# Account a: 429 without Retry-After for 12 s, then 200. Account b: always 200.
+$ for i in 1 2 3; do php artisan refresh:request a-$i --account=a; php artisan refresh:request b-$i --account=b; done
+
+## Result per profile (after 35 s)
+a-1 likes=90656 refresh=succeeded upstream_calls=2 429s=1
+a-2 likes=93434 refresh=succeeded upstream_calls=3 429s=2
+a-3 likes=96524 refresh=succeeded upstream_calls=1 429s=0
+b-1 likes=114905 refresh=succeeded upstream_calls=1 429s=0
+b-2 likes=109507 refresh=succeeded upstream_calls=1 429s=0
+b-3 likes=99573 refresh=succeeded upstream_calls=1 429s=0
+
+## Stored value vs. last 200 the fake upstream sent
+a-1: stored 90656/r1798057427917 served 90656/r1798057427917 MATCH
+a-2: stored 93434/r1798057424892 served 93434/r1798057424892 MATCH
+a-3: stored 96524/r1798057427986 served 96524/r1798057427986 MATCH
+b-1: stored 114905/r1798057415690 served 114905/r1798057415690 MATCH
+b-2: stored 109507/r1798057415690 served 109507/r1798057415690 MATCH
+b-3: stored 99573/r1798057415824 served 99573/r1798057415824 MATCH
+
+## storage/logs/refresh.log, all events (time, profile, event, outcome, http, upstream call, delay, reason)
+20:23:34.032 a1 p1  refresh.queued                  http=     call=   delay=    
+20:23:34.249 a2 p2  refresh.queued                  http=     call=   delay=    
+20:23:34.468 a1 p3  refresh.queued                  http=     call=   delay=    
+20:23:34.694 a2 p4  refresh.queued                  http=     call=   delay=    
+20:23:34.920 a1 p5  refresh.queued                  http=     call=   delay=    
+20:23:35.144 a2 p6  refresh.queued                  http=     call=   delay=    
+20:23:35.707 a2 p2  refresh.finished  applied       http=200  call=1  delay=    
+20:23:35.708 a2 p4  refresh.finished  applied       http=200  call=1  delay=    
+20:23:35.717 a1 p3  account.paused    rate_limited  http=429  call=1  delay=1   rate_limited
+20:23:35.718 a1 p3  refresh.released  rate_limited  http=429  call=1  delay=1   rate_limited
+20:23:35.722 a1 p5  refresh.released                http=     call=   delay=1   account_paused
+20:23:35.729 a1 p1  account.paused    rate_limited  http=429  call=1  delay=1   rate_limited
+20:23:35.730 a1 p1  refresh.released  rate_limited  http=429  call=1  delay=1   rate_limited
+20:23:35.829 a2 p6  refresh.finished  applied       http=200  call=1  delay=    
+20:23:38.743 a1 p1  refresh.released                http=     call=   delay=2   probe_in_flight
+20:23:38.748 a1 p5  refresh.released                http=     call=   delay=2   probe_in_flight
+20:23:38.856 a1 p3  account.paused    rate_limited  http=429  call=2  delay=4   rate_limited
+20:23:38.858 a1 p3  refresh.released  rate_limited  http=429  call=2  delay=4   rate_limited
+20:23:41.763 a1 p1  refresh.released                http=     call=   delay=4   account_paused
+20:23:41.764 a1 p5  refresh.released                http=     call=   delay=3   account_paused
+20:23:44.784 a1 p5  refresh.released                http=     call=   delay=1   probe_in_flight
+20:23:44.897 a1 p3  refresh.finished  applied       http=200  call=3  delay=    probe succeeded, account reopened
+20:23:47.922 a1 p1  refresh.finished  applied       http=200  call=2  delay=    
+20:23:47.991 a1 p5  refresh.finished  applied       http=200  call=1  delay=    
+
+## One raw log line
+{"message":"refresh.finished","context":{"event":"refresh.finished","account_id":1,"profile_id":3,"refresh_id":"01a2a492-cf31-7deb-86d4-c623df182ab2","job_uuid":"258618d6-6546-48aa-ace4-a919797dea73","delivery":3,"upstream_attempt":3,"outcome":"applied","http_status":200,"duration_ms":109,"revision":1798057424892,"reason":"probe succeeded, account reopened"},"level":200,"level_name":"INFO","channel":"local","datetime":"2026-12-23T20:23:44.897656+00:00","extra":{}}

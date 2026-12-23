@@ -197,34 +197,25 @@ return [
     */
 
     'defaults' => [
+        // Fixed pool of 4 for repeatable runs. timeout: job (20) < 30 < retry_after (60).
         'supervisor-1' => [
             'connection' => 'redis',
             'queue' => ['default'],
-            'balance' => 'auto',
-            'autoScalingStrategy' => 'time',
-            'maxProcesses' => 1,
+            'balance' => 'simple',
+            'minProcesses' => 4,
+            'maxProcesses' => 4,
             'maxTime' => 0,
             'maxJobs' => 0,
             'memory' => 128,
             'tries' => 1,
-            'timeout' => 60,
+            'timeout' => 30,
             'nice' => 0,
         ],
     ],
 
     'environments' => [
-        'production' => [
-            'supervisor-1' => [
-                'maxProcesses' => 10,
-                'balanceMaxShift' => 1,
-                'balanceCooldown' => 3,
-            ],
-        ],
-
-        'local' => [
-            'supervisor-1' => [
-                'maxProcesses' => 3,
-            ],
+        '*' => [
+            'supervisor-1' => [],
         ],
     ],
 
