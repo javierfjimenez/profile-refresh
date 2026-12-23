@@ -1,9 +1,8 @@
 <?php
 
-namespace App\Legacy;
+namespace App\Profiles;
 
 use App\Models\Profile;
-use App\Profiles\FetchResult;
 
 /**
  * Applies one upstream answer to a stored profile.

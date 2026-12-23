@@ -4,6 +4,7 @@ namespace App\Legacy;
 
 use App\Models\Profile;
 use App\Profiles\FetchResult;
+use App\Profiles\RefreshHandler;
 
 /**
  * Reproduction of the handler from the incident. Do not fix it: it exists to
