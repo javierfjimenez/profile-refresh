@@ -48,10 +48,10 @@ $ php artisan profile:search madison
 +---------------+-------------+--------+---------------------------+
 
 ## Horizon worker memory after the job (ps, RSS in MB)
-pid 42140  rss 70.6 MB  /Users/javier/Library/Application Support/Herd/bin/php85 artisan
-pid 42141  rss 55.9 MB  /Users/javier/Library/Application Support/Herd/bin/php85 artisan
-pid 42142  rss 55.9 MB  /Users/javier/Library/Application Support/Herd/bin/php85 artisan
-pid 42143  rss 55.9 MB  /Users/javier/Library/Application Support/Herd/bin/php85 artisan
+pid 42140  rss 70.6 MB  php85 artisan
+pid 42141  rss 55.9 MB  php85 artisan
+pid 42142  rss 55.9 MB  php85 artisan
+pid 42143  rss 55.9 MB  php85 artisan
 
 ## refresh.log lines for this refresh
 {"event":"refresh.queued","profile_id":7,"refresh_id":"01a2a4a4-4b7d-733f-9250-fa0269ecdfeb"}
