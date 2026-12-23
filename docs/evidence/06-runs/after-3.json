@@ -1,0 +1,224 @@
+{
+    "mode": "after",
+    "run": 3,
+    "started_at": "2026-12-23T20:49:24+00:00",
+    "options": {
+        "run": 3,
+        "a_jobs": 40,
+        "b_jobs": 20,
+        "rate_limit_seconds": 10,
+        "latency_ms": 100,
+        "timeout_seconds": 180,
+        "horizon_processes": 4,
+        "per_account_concurrency": 2
+    },
+    "machine": "Darwin 27.2.0 arm64, PHP 8.5.13",
+    "accounts": {
+        "a": {
+            "jobs": 40,
+            "declared_successes": 40,
+            "verified_updates": 40,
+            "profiles_left_at_zero": 0,
+            "profiles_unchanged_from_seed": 0,
+            "failed": 0,
+            "still_pending": 0,
+            "upstream_calls": 45,
+            "upstream_429s": 5,
+            "attempts_per_verified_update": 1.13,
+            "max_oldest_waiting_job_s": 15.1,
+            "drain_time_s": 14.9,
+            "first_valid_response_s": 11
+        },
+        "b": {
+            "jobs": 20,
+            "declared_successes": 20,
+            "verified_updates": 20,
+            "profiles_left_at_zero": 0,
+            "profiles_unchanged_from_seed": 0,
+            "failed": 0,
+            "still_pending": 0,
+            "upstream_calls": 20,
+            "upstream_429s": 0,
+            "attempts_per_verified_update": 1,
+            "max_oldest_waiting_job_s": 2.1,
+            "drain_time_s": 1.9,
+            "first_valid_response_s": 0.5
+        }
+    },
+    "samples": [
+        {
+            "t": 1,
+            "a": 1.1,
+            "a_pending": 40,
+            "b": 1.1,
+            "b_pending": 10
+        },
+        {
+            "t": 2,
+            "a": 2.1,
+            "a_pending": 40,
+            "b": 2.1,
+            "b_pending": 1
+        },
+        {
+            "t": 3,
+            "a": 3.1,
+            "a_pending": 40,
+            "b": 0,
+            "b_pending": 0
+        },
+        {
+            "t": 4,
+            "a": 4.1,
+            "a_pending": 40,
+            "b": 0,
+            "b_pending": 0
+        },
+        {
+            "t": 5,
+            "a": 5.1,
+            "a_pending": 40,
+            "b": 0,
+            "b_pending": 0
+        },
+        {
+            "t": 6,
+            "a": 6.1,
+            "a_pending": 40,
+            "b": 0,
+            "b_pending": 0
+        },
+        {
+            "t": 7,
+            "a": 7.1,
+            "a_pending": 40,
+            "b": 0,
+            "b_pending": 0
+        },
+        {
+            "t": 8,
+            "a": 8.1,
+            "a_pending": 40,
+            "b": 0,
+            "b_pending": 0
+        },
+        {
+            "t": 9,
+            "a": 9.1,
+            "a_pending": 40,
+            "b": 0,
+            "b_pending": 0
+        },
+        {
+            "t": 10,
+            "a": 10.1,
+            "a_pending": 40,
+            "b": 0,
+            "b_pending": 0
+        },
+        {
+            "t": 11,
+            "a": 11.1,
+            "a_pending": 40,
+            "b": 0,
+            "b_pending": 0
+        },
+        {
+            "t": 12,
+            "a": 12.1,
+            "a_pending": 39,
+            "b": 0,
+            "b_pending": 0
+        },
+        {
+            "t": 13,
+            "a": 13.1,
+            "a_pending": 24,
+            "b": 0,
+            "b_pending": 0
+        },
+        {
+            "t": 14,
+            "a": 14.1,
+            "a_pending": 8,
+            "b": 0,
+            "b_pending": 0
+        },
+        {
+            "t": 15,
+            "a": 15.1,
+            "a_pending": 3,
+            "b": 0,
+            "b_pending": 0
+        },
+        {
+            "t": 16,
+            "a": 0,
+            "a_pending": 0,
+            "b": 0,
+            "b_pending": 0
+        }
+    ],
+    "refresh_ids": [
+        "01a2a4aa-748d-77eb-b9bb-8de750923ce4",
+        "01a2a4aa-749c-71d7-a3ce-5e1ae6e768d9",
+        "01a2a4aa-749e-7ffb-b189-295934446e45",
+        "01a2a4aa-74a1-708f-b652-9f56ba7da358",
+        "01a2a4aa-74a3-70d0-91ca-2dfba3244f89",
+        "01a2a4aa-74a4-7ff3-9d7b-d985465b4081",
+        "01a2a4aa-74a7-706e-bb83-509226fa4087",
+        "01a2a4aa-74a9-70e1-94fe-6513004b9873",
+        "01a2a4aa-74aa-7ca3-a66b-37f003d11604",
+        "01a2a4aa-74ac-769f-8cca-481cdd7f2fb9",
+        "01a2a4aa-74ae-7333-ae66-62463b86f891",
+        "01a2a4aa-74af-7f99-b346-8dfa48111e2b",
+        "01a2a4aa-74b1-7c97-829d-57d416d9b261",
+        "01a2a4aa-74b3-7839-bc91-6865d7301923",
+        "01a2a4aa-74b5-7cfd-829a-13ba1d39e9d0",
+        "01a2a4aa-74b7-7970-93bc-88914f1308bf",
+        "01a2a4aa-74b9-7712-a6e8-469f34a6840e",
+        "01a2a4aa-74bb-7370-a53c-be8cdb449687",
+        "01a2a4aa-74bc-7d60-86f7-cda9bf2a4eec",
+        "01a2a4aa-74be-78e5-bbb4-06325e7ad305",
+        "01a2a4aa-74c0-751e-80cd-19b1832debe4",
+        "01a2a4aa-74c2-714f-a88c-a8c017ca5918",
+        "01a2a4aa-74c3-7cc0-abbf-0e0e13e5703a",
+        "01a2a4aa-74c5-7781-8b4c-8842ce737d00",
+        "01a2a4aa-74c7-7189-8ce5-3aa325d73da8",
+        "01a2a4aa-74c8-7c9b-b1ae-ce560b248e6f",
+        "01a2a4aa-74ca-74c8-b9a7-2cd6b9b075e5",
+        "01a2a4aa-74cb-7e14-87e8-d69b6e7e6baf",
+        "01a2a4aa-74cd-7933-b0a1-c7725c94bf83",
+        "01a2a4aa-74cf-7353-96ea-64bad3337716",
+        "01a2a4aa-74d0-7c8b-800e-6c9f322a56d3",
+        "01a2a4aa-74d2-7991-afc1-6c57c1e96055",
+        "01a2a4aa-74d4-76d4-bd8f-fc813c6849fe",
+        "01a2a4aa-74d6-73c6-a9ca-f1aa67e692ae",
+        "01a2a4aa-74d7-7db6-b131-244d591450ec",
+        "01a2a4aa-74d9-76b8-bdc9-d2d41cadfd4b",
+        "01a2a4aa-74db-71c6-87c9-162e74279590",
+        "01a2a4aa-74dc-7beb-81b8-b73805347ec3",
+        "01a2a4aa-74de-732b-a02a-75a1f584bd9e",
+        "01a2a4aa-74df-7a9b-929c-11aa2ede36fa",
+        "01a2a4aa-74e1-79ca-99b7-290bda08a3c3",
+        "01a2a4aa-74e3-7a14-b210-4dd95bb49dd0",
+        "01a2a4aa-74e5-7683-9aa2-cfc89c0ba5c8",
+        "01a2a4aa-74e7-7199-8f6a-6ad944d24d5b",
+        "01a2a4aa-74e8-7cf1-b449-ec06bc583025",
+        "01a2a4aa-74ea-7d16-98ba-264152e1e173",
+        "01a2a4aa-74ec-7800-a03a-ac3e0adb2abf",
+        "01a2a4aa-74ee-71d7-9afb-bb2f732b08ed",
+        "01a2a4aa-74ef-7fb2-bec0-bfe5b74d0c0f",
+        "01a2a4aa-74f1-7ad0-8d43-d05bd951b711",
+        "01a2a4aa-74f4-7389-ae89-8d4059126ab4",
+        "01a2a4aa-74f5-7e66-b990-b44be2b320b0",
+        "01a2a4aa-74f7-777c-b523-b8d4c1b6760b",
+        "01a2a4aa-74f9-7466-91ec-d740b3c5594e",
+        "01a2a4aa-74fb-7214-932d-5f2bba63843e",
+        "01a2a4aa-74fd-7595-b337-98cfcdd4d037",
+        "01a2a4aa-74ff-7533-931d-2c4648c81347",
+        "01a2a4aa-7501-753f-8cda-e0bef136a68a",
+        "01a2a4aa-7503-75eb-96a7-d03433fc0466",
+        "01a2a4aa-7505-729b-9de8-1ea094a43f19"
+    ]
+}

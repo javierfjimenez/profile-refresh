@@ -1,0 +1,266 @@
+{
+    "mode": "after",
+    "run": 1,
+    "started_at": "2026-12-23T20:48:36+00:00",
+    "options": {
+        "run": 1,
+        "a_jobs": 40,
+        "b_jobs": 20,
+        "rate_limit_seconds": 10,
+        "latency_ms": 100,
+        "timeout_seconds": 180,
+        "horizon_processes": 4,
+        "per_account_concurrency": 2
+    },
+    "machine": "Darwin 27.2.0 arm64, PHP 8.5.13",
+    "accounts": {
+        "a": {
+            "jobs": 40,
+            "declared_successes": 40,
+            "verified_updates": 40,
+            "profiles_left_at_zero": 0,
+            "profiles_unchanged_from_seed": 0,
+            "failed": 0,
+            "still_pending": 0,
+            "upstream_calls": 46,
+            "upstream_429s": 6,
+            "attempts_per_verified_update": 1.15,
+            "max_oldest_waiting_job_s": 21.2,
+            "drain_time_s": 20.8,
+            "first_valid_response_s": 16.8
+        },
+        "b": {
+            "jobs": 20,
+            "declared_successes": 20,
+            "verified_updates": 20,
+            "profiles_left_at_zero": 0,
+            "profiles_unchanged_from_seed": 0,
+            "failed": 0,
+            "still_pending": 0,
+            "upstream_calls": 20,
+            "upstream_429s": 0,
+            "attempts_per_verified_update": 1,
+            "max_oldest_waiting_job_s": 4.2,
+            "drain_time_s": 3.8,
+            "first_valid_response_s": 1.1
+        }
+    },
+    "samples": [
+        {
+            "t": 1,
+            "a": 1.2,
+            "a_pending": 40,
+            "b": 1.2,
+            "b_pending": 20
+        },
+        {
+            "t": 2,
+            "a": 2.2,
+            "a_pending": 40,
+            "b": 2.2,
+            "b_pending": 4
+        },
+        {
+            "t": 3,
+            "a": 3.2,
+            "a_pending": 40,
+            "b": 3.2,
+            "b_pending": 2
+        },
+        {
+            "t": 4,
+            "a": 4.2,
+            "a_pending": 40,
+            "b": 4.2,
+            "b_pending": 1
+        },
+        {
+            "t": 5,
+            "a": 5.2,
+            "a_pending": 40,
+            "b": 0,
+            "b_pending": 0
+        },
+        {
+            "t": 6,
+            "a": 6.2,
+            "a_pending": 40,
+            "b": 0,
+            "b_pending": 0
+        },
+        {
+            "t": 7,
+            "a": 7.2,
+            "a_pending": 40,
+            "b": 0,
+            "b_pending": 0
+        },
+        {
+            "t": 8,
+            "a": 8.2,
+            "a_pending": 40,
+            "b": 0,
+            "b_pending": 0
+        },
+        {
+            "t": 9,
+            "a": 9.2,
+            "a_pending": 40,
+            "b": 0,
+            "b_pending": 0
+        },
+        {
+            "t": 10,
+            "a": 10.2,
+            "a_pending": 40,
+            "b": 0,
+            "b_pending": 0
+        },
+        {
+            "t": 11,
+            "a": 11.2,
+            "a_pending": 40,
+            "b": 0,
+            "b_pending": 0
+        },
+        {
+            "t": 12,
+            "a": 12.2,
+            "a_pending": 40,
+            "b": 0,
+            "b_pending": 0
+        },
+        {
+            "t": 13,
+            "a": 13.2,
+            "a_pending": 40,
+            "b": 0,
+            "b_pending": 0
+        },
+        {
+            "t": 14,
+            "a": 14.2,
+            "a_pending": 40,
+            "b": 0,
+            "b_pending": 0
+        },
+        {
+            "t": 15,
+            "a": 15.2,
+            "a_pending": 40,
+            "b": 0,
+            "b_pending": 0
+        },
+        {
+            "t": 16,
+            "a": 16.2,
+            "a_pending": 40,
+            "b": 0,
+            "b_pending": 0
+        },
+        {
+            "t": 17,
+            "a": 17.2,
+            "a_pending": 38,
+            "b": 0,
+            "b_pending": 0
+        },
+        {
+            "t": 18,
+            "a": 18.2,
+            "a_pending": 28,
+            "b": 0,
+            "b_pending": 0
+        },
+        {
+            "t": 19,
+            "a": 19.2,
+            "a_pending": 12,
+            "b": 0,
+            "b_pending": 0
+        },
+        {
+            "t": 20,
+            "a": 20.2,
+            "a_pending": 3,
+            "b": 0,
+            "b_pending": 0
+        },
+        {
+            "t": 21,
+            "a": 21.2,
+            "a_pending": 1,
+            "b": 0,
+            "b_pending": 0
+        },
+        {
+            "t": 22,
+            "a": 0,
+            "a_pending": 0,
+            "b": 0,
+            "b_pending": 0
+        }
+    ],
+    "refresh_ids": [
+        "01a2a4a9-b992-73ae-8d1d-06f2a3ae2ab2",
+        "01a2a4a9-b99e-77be-b903-590fb9d5dae8",
+        "01a2a4a9-b9a0-7d02-bc4a-fc9826fecb16",
+        "01a2a4a9-b9a3-718d-a323-6b673a258ad5",
+        "01a2a4a9-b9a5-735c-935c-a77c16a25c85",
+        "01a2a4a9-b9a7-7649-9209-84c3eb07cf86",
+        "01a2a4a9-b9a9-73b2-b4b7-cfdd3d67873c",
+        "01a2a4a9-b9ab-712b-9257-c85d627f5b7d",
+        "01a2a4a9-b9ac-7e49-b0c8-64aa88bb7f0a",
+        "01a2a4a9-b9ae-7b91-8764-cb5656e328db",
+        "01a2a4a9-b9b0-7bb2-95a5-7655454745fc",
+        "01a2a4a9-b9b2-7e66-b400-50035e9d9e82",
+        "01a2a4a9-b9b5-7435-b27e-cff209545245",
+        "01a2a4a9-b9b7-75d7-a9aa-2b29810b3206",
+        "01a2a4a9-b9b9-7231-ba1a-1fba9a88d187",
+        "01a2a4a9-b9ba-7e35-8416-ec01f405bc57",
+        "01a2a4a9-b9bc-78b0-8be0-6fff96c63c47",
+        "01a2a4a9-b9be-7b89-a5eb-c6eb7743c081",
+        "01a2a4a9-b9c0-750e-a0e3-f1c4e3828fac",
+        "01a2a4a9-b9c1-7e87-b786-84ec6c536d1e",
+        "01a2a4a9-b9c3-7b0e-8061-575eff95081a",
+        "01a2a4a9-b9c5-7c39-b714-b265155024b3",
+        "01a2a4a9-b9c7-7a87-bb6d-e0411d4e9b25",
+        "01a2a4a9-b9c9-758d-a965-3d53b85fd92a",
+        "01a2a4a9-b9ca-7f5c-a8d0-07300b0b818a",
+        "01a2a4a9-b9cc-7981-8428-a8c21388b0b8",
+        "01a2a4a9-b9ce-7381-b249-d15a45a40521",
+        "01a2a4a9-b9cf-7d3b-825e-e59bb7a2fd68",
+        "01a2a4a9-b9d1-7781-a6f2-0835f084a6a9",
+        "01a2a4a9-b9d3-71eb-9144-212db5e63dc7",
+        "01a2a4a9-b9d4-7ef1-b7e2-08642920cefd",
+        "01a2a4a9-b9d6-7a8b-8b5b-c23da75df694",
+        "01a2a4a9-b9d8-770a-8f85-fe6f92e083aa",
+        "01a2a4a9-b9d9-7eb4-ae54-cf815afb8a8d",
+        "01a2a4a9-b9db-75e7-988e-cfebe653cec5",
+        "01a2a4a9-b9dc-7eac-9249-24656a38b870",
+        "01a2a4a9-b9de-793f-8a27-862b752cf5a9",
+        "01a2a4a9-b9e0-725a-833a-3a4fc971a50f",
+        "01a2a4a9-b9e1-7a4d-a4dc-290b866d2c9b",
+        "01a2a4a9-b9e3-713b-bc3a-a49a9a26838c",
+        "01a2a4a9-b9e5-700c-a1de-6edec06b48fd",
+        "01a2a4a9-b9e6-79be-87c7-85ef4b9d279d",
+        "01a2a4a9-b9e8-7408-9aec-313a0ffc91aa",
+        "01a2a4a9-b9e9-7c0c-94a7-a22c92755099",
+        "01a2a4a9-b9eb-7370-a4c7-93d225def1c0",
+        "01a2a4a9-b9ec-7b47-97f2-39bbe3b1f6e4",
+        "01a2a4a9-b9ee-74b8-b74c-a0c25e131d06",
+        "01a2a4a9-b9f0-7214-bd59-dd6ffa1d8aae",
+        "01a2a4a9-b9f1-7acc-92d2-0fd2ec1544c8",
+        "01a2a4a9-b9f3-71ba-b3ab-46a35ba6f7be",
+        "01a2a4a9-b9f4-79ca-a1f9-adb46b593a53",
+        "01a2a4a9-b9f6-7147-9880-118ab48131c5",
+        "01a2a4a9-b9f7-79be-8af0-63079acf8dc9",
+        "01a2a4a9-b9f9-711e-97ee-123d29162f8e",
+        "01a2a4a9-b9fa-7676-8974-ddd045de8f1c",
+        "01a2a4a9-b9fb-7f16-9a9f-0e64119d3f8d",
+        "01a2a4a9-b9fd-772f-abc0-2440394cc6c7",
+        "01a2a4a9-b9fe-7e93-973c-ddf28badcbc1",
+        "01a2a4a9-ba00-7560-8805-b0e29b89873a",
+        "01a2a4a9-ba01-7cd0-8b3d-11238a8c44cf"
+    ]
+}

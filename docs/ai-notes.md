@@ -152,3 +152,23 @@ and what was checked. Source material for `AI.md`.
   requested profile is rejected.
 - **Not verified:** a cache-miss response (`is_cached: false`) from the real API.
   Only cache hits were observed; the miss path is tested with a modified fixture.
+
+## Phase 6: before / after workload
+
+- **The workload exposed a design flaw in my phase 4 code.** With
+  `Redis::funnel(...)->block(0)` (as the plan specified) and Horizon's default
+  `sleep` of 3 s, the healthy account b took 18.2 s for 20 jobs of 100 ms:
+  its jobs bounced 60 times against b's own 2-slot funnel. Fixed with
+  `block(1)` and `sleep: 1`; b now finishes in 1.8–3.8 s. The first run is
+  kept in `docs/evidence/06-runs/` and described in `06-before-after.md`.
+- **Plan correction:** "block(0) so the worker never waits" assumed waiting is
+  the expensive part. Here bouncing was: release + delayed set + worker sleep.
+  A paused account never reaches the funnel, so the 1 s wait only applies to
+  accounts that are working.
+- **"before" empties its queue faster** (about 1–2 s vs 15–21 s for account a)
+  because it never retries. Reported as is, per the plan.
+- **Cleanup bug in my script:** killing the PHP built-in server's parent pid
+  left its 8 worker children running. Stopped them and switched the trap to
+  `pkill -f` on the server command.
+- **Not measured:** memory under the workload, and anything beyond 60 jobs on
+  one machine.

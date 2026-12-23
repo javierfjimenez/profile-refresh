@@ -16,6 +16,9 @@ final class AccountGate
     /** > job timeout, < retry_after. */
     public const FUNNEL_RELEASE_AFTER_SECONDS = 25;
 
+    /** Short wait for a slot: a healthy account frees one in ~latency; bouncing cost seconds. */
+    public const FUNNEL_WAIT_SECONDS = 1;
+
     public const PROBE_TTL_SECONDS = 25;
 
     public function admit(int $accountId): Admission
@@ -37,14 +40,14 @@ final class AccountGate
         return Admission::open();
     }
 
-    /** block(0): never holds a worker waiting for a slot. */
+    /** Paused accounts never reach the funnel, so the wait only applies to working ones. */
     public function withinLimit(int $accountId, callable $callback, callable $whenFull): mixed
     {
         try {
             return Redis::funnel($this->key($accountId, 'concurrency'))
                 ->limit(self::CONCURRENCY_PER_ACCOUNT)
                 ->releaseAfter(self::FUNNEL_RELEASE_AFTER_SECONDS)
-                ->block(0)
+                ->block(self::FUNNEL_WAIT_SECONDS)
                 ->then($callback);
         } catch (LimiterTimeoutException) {
             return $whenFull();

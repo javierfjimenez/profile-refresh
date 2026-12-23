@@ -44,5 +44,6 @@ class TimeoutOrderTest extends TestCase
         $this->assertSame('simple', $supervisor['balance']);
         $this->assertSame(4, $supervisor['minProcesses']);
         $this->assertSame(4, $supervisor['maxProcesses']);
+        $this->assertSame(1, $supervisor['sleep']);
     }
 }

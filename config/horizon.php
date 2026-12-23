@@ -209,6 +209,7 @@ return [
             'memory' => 128,
             'tries' => 1,
             'timeout' => 30,
+            'sleep' => 1,
             'nice' => 0,
         ],
     ],
