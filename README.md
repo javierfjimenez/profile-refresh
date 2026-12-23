@@ -253,5 +253,5 @@ attempts per success return to normal and a sample of stored profiles matches th
 - Memory was not measured under the workload; the crash test covers only a worker killed between commit and ack.
 - No UI or HTTP API beyond Artisan commands, as the task allows.
 
-**Time spent:** about 2 h 40 min of active work (2026-12-23, 13:28–14:16 and 15:45–17:20, a lunch break
-excluded), including setup.
+**Time spent:** about 2 h 6 min of active work (2026-12-23, 13:28–14:16 and 15:45–17:03; a lunch
+break excluded), including setup.
