@@ -66,6 +66,11 @@ php artisan refresh:request demo-001 --account=demo                       # sour
 php artisan profile:show demo-001
 ```
 
+Every profile with the `exercise` source (the `a-`, `b-`, `c-` and `demo-` profiles) refreshes against the
+fake upstream, from the command line and from the page's Refresh button. If it is not running, those
+refreshes retry, end as `failed` (`transport_error_retries_exhausted`) and keep the stored likes: that is
+the failure handling working, not a bug.
+
 ### 3. Run the tests
 
 ```sh

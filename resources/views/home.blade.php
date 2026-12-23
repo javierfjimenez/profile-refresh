@@ -120,6 +120,7 @@
     <aside>
         <p>JSON: <code>GET /api/profiles/{username}</code> · <code>POST /api/profiles/{username}/refresh</code> (tracked profiles only, 10 per minute).</p>
         <p>Refreshes need Horizon running (<code>php artisan horizon</code>). Logs: <code>storage/logs/refresh.log</code>.</p>
+        <p>Exercise profiles (<code>a-</code>, <code>b-</code>, <code>c-</code>, <code>demo-</code>) need the fake upstream: <code>PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:8099 tools/fake-upstream.php</code>. Without it they fail after retries and keep their likes.</p>
     </aside>
 </main>
 
