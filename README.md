@@ -19,7 +19,7 @@ php artisan key:generate
 touch database/database.sqlite
 php artisan migrate
 docker compose up -d              # Redis on 127.0.0.1:6379
-php artisan test                  # 166 tests; none call the real API
+php artisan test                  # 175 tests; none call the real API
 ```
 
 Live profile through the queue (one API call; FansAPI caches profiles for 24 h, a cache hit costs 0 credits):
@@ -31,6 +31,19 @@ php artisan profile:show madison420ivy
 php artisan profile:search madison
 php artisan profile:fetch madison420ivy                     # direct fetch, prints fields, stores nothing
 ```
+
+Web page and JSON (start Horizon too, so refreshes run):
+
+```sh
+php artisan serve                                   # http://127.0.0.1:8000: profiles, Scout search, Refresh button
+curl -s localhost:8000/api/profiles/madison420ivy   # stored profile, last refresh and its attempts
+curl -s -X POST -H 'Accept: application/json' localhost:8000/api/profiles/madison420ivy/refresh
+```
+
+`POST` returns `202` with the refresh id, or `200` with `already_pending` if one is queued. It only
+refreshes profiles that are already tracked (`404` otherwise), so an open endpoint cannot spend upstream
+credits on arbitrary usernames, and it is limited to 10 requests a minute. There is no authentication; this
+is a local exercise.
 
 Reproduce the incident and the fix (in-memory database, no network):
 
@@ -251,7 +264,7 @@ attempts per success return to normal and a sample of stored profiles matches th
 - With PostgreSQL, the follow-up reads that label an outcome `unchanged` or `stale` could see a concurrent
   commit; the data stays correct, only the label could differ.
 - Memory was not measured under the workload; the crash test covers only a worker killed between commit and ack.
-- No UI or HTTP API beyond Artisan commands, as the task allows.
+- The web page and the two JSON routes have no authentication.
 
 **Time spent:** about 2 h 6 min of active work (2026-12-23, 13:28–14:16 and 15:45–17:03; a lunch
 break excluded), including setup.

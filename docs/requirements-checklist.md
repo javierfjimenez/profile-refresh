@@ -8,10 +8,10 @@ where it is met and the evidence. ✅ done · ⚠️ partial or documented limit
 | | Requirement | Where | Evidence |
 |---|---|---|---|
 | ✅ | Laravel 13 | `composer.lock` (laravel/framework 13.49.0) | `php artisan --version` |
-| ✅ | Laravel Scout for search | `Profile` is `Searchable`; `profile:search` | [05-live-queued.txt](evidence/05-live-queued.txt) |
+| ✅ | Laravel Scout for search | `Profile` is `Searchable`; `profile:search`, search box on `/` | [05-live-queued.txt](evidence/05-live-queued.txt) |
 | ✅ | Redis | `compose.yaml`; queue, cache, account gate | [04-horizon-end-to-end.txt](evidence/04-horizon-end-to-end.txt) |
 | ✅ | Horizon | `config/horizon.php`, 4 fixed processes | [04-horizon-end-to-end.txt](evidence/04-horizon-end-to-end.txt) |
-| ⚠️ | "UI can be very basic" | Artisan commands only, no web UI | README, Run it |
+| ✅ | "UI can be very basic" | `/`: profiles, Scout search, Refresh button; `GET /api/profiles/{username}`, `POST /api/profiles/{username}/refresh` | `tests/Feature/Http/` |
 | ✅ | Profiles, refresh jobs, repeatable workload trigger, logs to follow it | `profiles`, `RefreshProfileJob`, `demo:workload`, `storage/logs/refresh.log` | [06-before-after.md](evidence/06-before-after.md) |
 
 ## TL;DR
@@ -47,7 +47,7 @@ where it is met and the evidence. ✅ done · ⚠️ partial or documented limit
 | ✅ | Last attempt, last success and failure details distinguishable | `last_attempt_at`, `last_success_at`, `last_failure_*`, `refresh_attempts` | `ProfileWriterTest`, `profile:show` |
 | ✅ | > 100,000 likes every 24 h, others 72 h, exactly 100,000 → 72 h | `RefreshScheduler::intervalHours` | `RefreshSchedulerTest` |
 | ✅ | Do not re-schedule work that is already pending | unique `refreshes.active_key`; `requestDue` skips pending | `RefreshSchedulerTest` |
-| ✅ | Focused tests (format bug, failed requests, duplicate execution, older response last), run, results included | `tests/` | [08-final-test-run.txt](evidence/08-final-test-run.txt) (166 tests) |
+| ✅ | Focused tests (format bug, failed requests, duplicate execution, older response last), run, results included | `tests/` | [08-final-test-run.txt](evidence/08-final-test-run.txt) (175 tests) |
 
 ## 2. Keep the queue moving
 

@@ -4,7 +4,7 @@ PHPUnit 12.5.50 by Sebastian Bergmann and contributors.
 Runtime:       PHP 8.5.13
 Configuration: phpunit.xml
 
-Time: 00:03.387, Memory: 64.50 MB
+Time: 00:04.363, Memory: 69.00 MB
 
 Account Gate (Tests\Feature\Refresh\AccountGate)
  ✔ An account starts open
@@ -26,12 +26,6 @@ Broken Handler Guard (Tests\Feature\Incident\BrokenHandlerGuard)
 
 Concurrent Writes (Tests\Feature\Profiles\ConcurrentWrites)
  ✔ Two processes writing revisions at once end on the newest
-
-Example (Tests\Feature\Example)
- ✔ The application returns a successful response
-
-Example (Tests\Unit\Example)
- ✔ That true is true
 
 Failpoint (Tests\Feature\Refresh\Failpoint)
  ✔ It cannot be armed in production
@@ -100,6 +94,12 @@ Fetch Result (Tests\Unit\Profiles\FetchResult)
 Fixture Sanitizer (Tests\Unit\Profiles\FixtureSanitizer)
  ✔ It removes account data and signed urls
 
+Home Page (Tests\Feature\Http\HomePage)
+ ✔ Empty state explains how to start
+ ✔ Lists profiles by likes with last refresh status
+ ✔ Search uses scout
+ ✔ Output is escaped
+
 Legacy Refresh Job (Tests\Feature\Incident\LegacyRefreshJob)
  ✔ It reproduces the incident in the workload
 
@@ -108,6 +108,15 @@ Live Profile Flow (Tests\Feature\Profiles\LiveProfileFlow)
  ✔ The same cached answer again is unchanged not a new row
  ✔ Show and search read the stored profile
  ✔ An api failure keeps the stored profile
+
+Profile Api (Tests\Feature\Http\ProfileApi)
+ ✔ Show returns the stored profile
+ ✔ Show includes the last refresh and failure
+ ✔ Show returns 404 for an unknown profile
+ ✔ Refresh queues a job
+ ✔ Refresh does not queue twice while one is pending
+ ✔ Refresh never tracks an unknown username
+ ✔ Refresh is rate limited
 
 Profile Parser (Tests\Unit\Profiles\ProfileParser)
  ✔ Valid bodies are normalised with data set "old format"
@@ -216,4 +225,4 @@ Timeout Order (Tests\Unit\Refresh\TimeoutOrder)
  ✔ Locks outlive the job but not retry after
  ✔ Horizon runs a fixed pool
 
-OK (166 tests, 8960 assertions)
+OK (175 tests, 9014 assertions)

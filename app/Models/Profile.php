@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Laravel\Scout\Searchable;
 
 class Profile extends Model
@@ -44,5 +45,10 @@ class Profile extends Model
     public function refreshes(): HasMany
     {
         return $this->hasMany(Refresh::class);
+    }
+
+    public function latestRefresh(): HasOne
+    {
+        return $this->hasOne(Refresh::class)->latestOfMany('queued_at');
     }
 }
