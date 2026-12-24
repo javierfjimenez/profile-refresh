@@ -367,5 +367,6 @@ attempts per success return to normal and a sample of stored profiles matches th
 - Memory was not measured under the workload; the crash test covers only a worker killed between commit and ack.
 - The web page and the two JSON routes have no authentication.
 
-**Time spent:** about 2 h 40 min of active work (2026-12-23, 13:28–14:16 and 15:45–17:37; a lunch
-break excluded), including setup and the final review.
+**Time spent:** about 2 h 40 min on the original submission (2026-12-23, 13:28–14:16 and 15:45–17:37; a
+lunch break excluded), plus about 1 h 30 min on the 2026-12-24 resubmission (direct OnlyFans source,
+identity validation, corrupted-zero repair), including setup and the final reviews.
