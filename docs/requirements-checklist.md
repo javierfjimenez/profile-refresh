@@ -1,7 +1,17 @@
 # Requirements checklist
 
-Each requirement from the [task statement](https://fansapi.notion.site/test-task-for-engineer-onyfansapi),
-where it is met and the evidence. ✅ done · ⚠️ partial or documented limit · ⏳ done at submission.
+Each requirement from the [task statement](https://fansapi.notion.site/test-task-for-engineer-onyfansapi)
+and the 2026-12-24 resubmission feedback, where it is met and the evidence.
+✅ done · ⚠️ partial or documented limit · 🚫 declined on principle · ⏳ done at submission.
+
+## Resubmission feedback (2026-12-24)
+
+| | Requirement | Where | Evidence |
+|---|---|---|---|
+| ⚠️🚫 | Direct browser-free retrieval from OnlyFans (no FansAPI, no headless browser) | `OnlyFansSource` + parser `onlyfans` shape, wired end to end | `OnlyFansSourceTest`; [09-onlyfans-direct.txt](evidence/09-onlyfans-direct.txt) — source complete and tested, but the live API needs a forged `sign` header (anti-bot), which is **not** built |
+| ✅ | Strict upstream id and username identity validation vs the stored record | `ProfileParser::identity` + `ProfileWriter` identity check; `(source, upstream_id)` unique | `IdentityValidationTest`, `FansApiParserTest` |
+| ✅ | Safe same-revision corrupted-zero repair that keeps legitimate zeros, no stuck scheduling | `validated_likes`/`validated_revision`; `repaired` outcome; conflicts postpone `next_refresh_at`; `refresh:repair-zeros` | `CorruptedZeroRepairTest`, `RepairZerosCommandTest` |
+| ✅ | Passing regression tests; post-commit replay with zero extra upstream requests | 206 tests; replay of repair and identity rejection | [08-final-test-run.txt](evidence/08-final-test-run.txt), `ReplayAfterWriteTest` |
 
 ## Setup and scope
 
@@ -47,7 +57,7 @@ where it is met and the evidence. ✅ done · ⚠️ partial or documented limit
 | ✅ | Last attempt, last success and failure details distinguishable | `last_attempt_at`, `last_success_at`, `last_failure_*`, `refresh_attempts` | `ProfileWriterTest`, `profile:show` |
 | ✅ | > 100,000 likes every 24 h, others 72 h, exactly 100,000 → 72 h | `RefreshScheduler::intervalHours` | `RefreshSchedulerTest` |
 | ✅ | Do not re-schedule work that is already pending | unique `refreshes.active_key`; `requestDue` skips pending | `RefreshSchedulerTest` |
-| ✅ | Focused tests (format bug, failed requests, duplicate execution, older response last), run, results included | `tests/` | [08-final-test-run.txt](evidence/08-final-test-run.txt) (177 tests) |
+| ✅ | Focused tests (format bug, failed requests, duplicate execution, older response last), run, results included | `tests/` | [08-final-test-run.txt](evidence/08-final-test-run.txt) (206 tests) |
 
 ## 2. Keep the queue moving
 

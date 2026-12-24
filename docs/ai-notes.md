@@ -183,3 +183,17 @@ and what was checked. Source material for `AI.md`.
   Eloquent saw no change. Switched to a query update.
 - **Failpoint safety:** `Failpoint::arm()` throws outside local/testing and
   `crashIfArmed()` is inert there; both covered by tests.
+
+## Resubmission (2026-12-24): identity, zero repair, direct OnlyFans
+
+- **Point 1 (direct OnlyFans), declined in part.** `OnlyFansSource` makes an honest, browser-free request
+  and the parser handles OnlyFans' own shape, but the live API returns HTTP 400 without a `sign` header
+  computed by OnlyFans' rotating obfuscated code. Reproducing it is anti-bot circumvention; not built.
+  Evidence in `docs/evidence/09-onlyfans-direct.txt`.
+- **Point 3, first attempt was wrong (caught by tests).** A boolean `likes_validated` flag did not work:
+  the broken handler never sets it, so a corrupted 0 still looked "validated". Replaced with
+  `validated_likes`/`validated_revision` (the exact accepted values), so repair compares against them.
+- **Point 2/3 scheduling bug fixed.** Conflicts (`revision_conflict`, `identity_conflict`) previously left
+  `next_refresh_at` untouched, so a due profile was re-queued every minute. They now postpone it.
+- **Identity has two layers:** parser (reject before any write) and writer (`(source, upstream_id)` unique,
+  id-already-taken check). Removing either still leaves the other; verified by disabling each and re-running.

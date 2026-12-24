@@ -71,11 +71,18 @@ fake upstream, from the command line and from the page's Refresh button. If it i
 refreshes retry, end as `failed` (`transport_error_retries_exhausted`) and keep the stored likes: that is
 the failure handling working, not a bug.
 
+To try the direct OnlyFans source (see "Direct OnlyFans retrieval" below for why it stops at 400):
+
+```sh
+php artisan refresh:request madison420ivy --account=of --source=onlyfans
+php artisan profile:show madison420ivy   # last_failure: client_error (HTTP 400, no signature)
+```
+
 ### 3. Run the tests
 
 ```sh
 docker compose up -d              # first: the job, account gate and replay tests use Redis (database 15)
-php artisan test                  # 177 tests, about 5 s; none call the real API
+php artisan test                  # 206 tests, about 5 s; none call the real API
 vendor/bin/phpunit --testdox      # readable list, as in docs/evidence/08-final-test-run.txt
 php artisan test --filter=RefreshRegressionTest   # one class or test name
 ```
@@ -163,12 +170,36 @@ The regression tests were written against the broken handler first and failed, 1
 Query-builder updates skip Eloquent events. With Scout's `database` driver that does not matter; with
 Meilisearch or Algolia, call `->searchable()` after an applied write.
 
+## Direct OnlyFans retrieval, and why it stops at the signature
+
+`OnlyFansSource` fetches the profile the way the task asks for it: `GET
+https://onlyfans.com/api2/v2/users/{username}`, one browser-free HTTP request, an honest `User-Agent` and
+**no** forged credentials. It is wired into the same pipeline (`source = onlyfans`) and `ProfileParser`
+reads OnlyFans' own shape (fields at the top level, no cache metadata, so revision = request start). A
+legitimate 200 is parsed and persisted end to end; this is covered by tests against a real-shape fixture
+(`OnlyFansSourceTest`, `tests/Fixtures/onlyfans/madison420ivy.json`).
+
+What a plain request actually returns ([09-onlyfans-direct.txt](docs/evidence/09-onlyfans-direct.txt)):
+
+| Request | Result |
+|---|---|
+| `onlyfans.com/madison420ivy` (HTML) | 200, but an empty SPA shell — no profile data in the markup |
+| `onlyfans.com/api2/v2/users/madison420ivy` | **400** `{"error":{"code":0,...}}` without a `sign` header |
+
+The API gates every request behind a `sign` header (plus `app-token`, `x-bc` and a session) computed by
+OnlyFans' rotating, obfuscated client code. Producing a valid `sign` means reverse-engineering and
+replicating that anti-bot signing — the exact service a provider like FansAPI maintains. **This project
+does not forge that signature or evade bot detection**, so direct retrieval reaches the upstream and is
+cleanly classified (`client_error`, a permanent failure) but cannot read the profile without that step.
+The code path is complete and verified up to the signature; the signature is the deliberate gap.
+
+The live, end-to-end retrieval below therefore runs through `FansApiSource`, a supported API with
+authentication and metering, which maintains that signing legitimately on its side.
+
 ## The real profile
 
 `FansApiSource` makes one HTTP request: `GET https://app.fansapi.com/api/profiles/{username}` with a
-Bearer key, `connectTimeout(3)`, `timeout(10)` and no browser. The task does not require a particular
-source. FansAPI was chosen because it is a supported API with authentication and metering; requesting
-onlyfans.com directly would mean signing requests, getting past bot detection and using sessions.
+Bearer key, `connectTimeout(3)`, `timeout(10)` and no browser.
 
 - **Likes field.** The docs list `favoritedCount`, `favoritesCount` and (in the live body) `reactedCount`
   without explaining them. The live response had `favoritedCount = 617505`, `reactedCount = 617505` and
@@ -177,7 +208,16 @@ onlyfans.com directly would mean signing requests, getting past bot detection an
 - **No revision upstream.** The revision is the observation time in ms: `_meta._cache.cached_at` on a
   cache hit, the request start on a miss. This is weaker than a provider revision because it depends on
   clocks (the provider's for hits, ours for misses). `profiles.source` keeps it apart from the exercise
-  revisions. A response for a different `data.username` is rejected.
+  revisions.
+- **Identity.** The response's `id` and `username` are compared exactly with the stored profile; a mismatch
+  is `identity_mismatch` (permanent, not retried). The first response binds the id, `(source, upstream_id)`
+  is unique, and an id already held by another profile is `identity_conflict`
+  (`IdentityValidationTest`).
+- **Corrupted-zero repair.** `validated_likes` / `validated_revision` record what the validating writer
+  accepted. At the same revision, a stored `0` that differs from them (the broken handler's signature) is
+  replaced (`repaired`); a validated `0` is kept, and a conflicting value is a `revision_conflict`.
+  Conflicts postpone `next_refresh_at` instead of leaving the profile due and re-queued every minute.
+  `php artisan refresh:repair-zeros` makes every unproven zero due after a deploy (`CorruptedZeroRepairTest`).
 - **Result** ([05-live-queued.txt](docs/evidence/05-live-queued.txt)): stored through Horizon in one
   call: 617,505 likes, 89 fields, next refresh in 24 h.
 - **Memory.** The response is about 4.6 KB and is decoded once. The one-off command peaks at 30 MB of PHP
@@ -304,15 +344,18 @@ errors appear. Rolling back must **not** bring back the handler that writes zero
 deployable (`BrokenRefreshHandler` refuses to run in production), so rollback means pausing refreshes, not
 restoring the old handler.
 
-**Repair.** Find profiles written with 0 likes during the incident window (`likes = 0` and `last_success_at`
-in the window, or attempt rows with HTTP 429/5xx marked as success), reset their schedule and refresh them
-again.
+**Repair.** Run `php artisan refresh:repair-zeros` to make every profile whose stored `0` was never
+accepted by the validating writer due now; the next validated response repairs it (and legitimate zeros are
+left alone). Confirm with `--dry-run` first.
 
 **Recovery is verified** when verified successes match declared ones, the oldest waiting job age goes down,
 attempts per success return to normal and a sample of stored profiles matches the upstream.
 
 ## Limits and unfinished work
 
+- **Direct OnlyFans retrieval stops at the request signature by choice** (see the section above): the source
+  and parser are complete and tested, but a real 200 needs a `sign` header this project will not forge, so
+  the only live end-to-end evidence is through FansAPI.
 - Only SQLite on one machine; PostgreSQL is proposed but not tested.
 - The derived FansAPI revision depends on clocks; `favoritedCount` vs. `reactedCount` is unresolved; a live
   cache miss was not observed.

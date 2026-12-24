@@ -4,7 +4,7 @@ PHPUnit 12.5.50 by Sebastian Bergmann and contributors.
 Runtime:       PHP 8.5.13
 Configuration: phpunit.xml
 
-Time: 00:03.810, Memory: 69.00 MB
+Time: 00:06.892, Memory: 69.00 MB
 
 Account Gate (Tests\Feature\Refresh\AccountGate)
  ✔ An account starts open
@@ -26,6 +26,14 @@ Broken Handler Guard (Tests\Feature\Incident\BrokenHandlerGuard)
 
 Concurrent Writes (Tests\Feature\Profiles\ConcurrentWrites)
  ✔ Two processes writing revisions at once end on the newest
+
+Corrupted Zero Repair (Tests\Feature\Incident\CorruptedZeroRepair)
+ ✔ The new format zero is repaired at the same revision
+ ✔ The zero written after a 429 is repaired
+ ✔ A validated zero is kept and the conflict is not requeued
+ ✔ An unvalidated non zero is not overwritten at the same revision
+ ✔ An explicit zero at the same revision confirms and validates
+ ✔ An older revision never repairs
 
 Failpoint (Tests\Feature\Refresh\Failpoint)
  ✔ It cannot be armed in production
@@ -59,7 +67,16 @@ Fans Api Parser (Tests\Unit\Profiles\FansApiParser)
  ✔ Invalid responses are rejected with data set "negative favoritedCount"
  ✔ Invalid responses are rejected with data set "cache hit without cached_at"
  ✔ Invalid responses are rejected with data set "cache hit with empty cached_at"
- ✔ A response for another profile is rejected
+ ✔ Another username is an identity mismatch
+ ✔ Username comparison is exact
+ ✔ Another upstream id is an identity mismatch
+ ✔ Identity is required and typed with data set "no id"
+ ✔ Identity is required and typed with data set "no username"
+ ✔ Identity is required and typed with data set "id zero"
+ ✔ Identity is required and typed with data set "id float"
+ ✔ Identity is required and typed with data set "id text"
+ ✔ Identity is required and typed with data set "empty username"
+ ✔ Identity is required and typed with data set "numeric username"
  ✔ Zero likes is valid
 
 Fans Api Source (Tests\Feature\Profiles\FansApiSource)
@@ -102,6 +119,13 @@ Home Page (Tests\Feature\Http\HomePage)
  ✔ Warns when horizon is not running
  ✔ The page still loads when redis is down
 
+Identity Validation (Tests\Feature\Profiles\IdentityValidation)
+ ✔ The first response binds the upstream id
+ ✔ A different upstream id is rejected without retry
+ ✔ A different username is rejected without retry
+ ✔ An upstream id owned by another profile is rejected
+ ✔ The database refuses two profiles with one upstream id
+
 Legacy Refresh Job (Tests\Feature\Incident\LegacyRefreshJob)
  ✔ It reproduces the incident in the workload
 
@@ -110,6 +134,12 @@ Live Profile Flow (Tests\Feature\Profiles\LiveProfileFlow)
  ✔ The same cached answer again is unchanged not a new row
  ✔ Show and search read the stored profile
  ✔ An api failure keeps the stored profile
+
+Only Fans Source (Tests\Feature\Profiles\OnlyFansSource)
+ ✔ It sends one plain request with no forged signing headers
+ ✔ The real 400 without signing is a permanent client error
+ ✔ A legitimate 200 in onlyfans shape parses
+ ✔ A 200 for another profile is an identity mismatch
 
 Profile Api (Tests\Feature\Http\ProfileApi)
  ✔ Show returns the stored profile
@@ -158,6 +188,8 @@ Profile Parser (Tests\Unit\Profiles\ProfileParser)
  ✔ Non 200 is never parsed even with a valid body with data set #8
  ✔ Non 200 is never parsed even with a valid body with data set #9
  ✔ No response is a transport error
+ ✔ Exercise shapes without identity stay valid
+ ✔ Exercise identity is checked when present
 
 Profile Writer (Tests\Feature\Profiles\ProfileWriter)
  ✔ A newer revision is applied and scheduled by likes
@@ -218,13 +250,18 @@ Refresh Scheduler (Tests\Feature\Profiles\RefreshScheduler)
  ✔ Only due profiles without pending work are requested
  ✔ Postponing after a failure keeps last success
 
+Repair Zeros Command (Tests\Feature\Incident\RepairZerosCommand)
+ ✔ Only unproven zeros become due
+
 Replay After Write (Tests\Feature\Refresh\ReplayAfterWrite)
  ✔ A replayed job after its write changes nothing
  ✔ Even if the refresh were reopened the write is idempotent
+ ✔ A replayed repair changes nothing and calls nothing
+ ✔ A replayed identity rejection changes nothing and calls nothing
 
 Timeout Order (Tests\Unit\Refresh\TimeoutOrder)
  ✔ Timeouts keep their order
  ✔ Locks outlive the job but not retry after
  ✔ Horizon runs a fixed pool
 
-OK (177 tests, 9020 assertions)
+OK (206 tests, 9117 assertions)

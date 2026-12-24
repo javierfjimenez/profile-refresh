@@ -3,11 +3,19 @@
 ## Tools
 
 - **Claude (chat)** helped analyse the task and write the work plan used for this project.
-- **Claude Code (Claude Opus 5.5)** wrote the code, tests, scripts and documentation, and ran the commands
+- **Claude Code (Claude Opus)** wrote the code, tests, scripts and documentation, and ran the commands
   (tests, workloads, the crash test, the live calls after the first one). It worked phase by phase and
   stopped after each phase for review. A Claude Code subagent read the public FansAPI docs
   (`docs/fansapi-api.md`).
 - Commits are under my name, without an AI co-author line; this file is the declaration of AI use.
+
+## On the direct-OnlyFans requirement (resubmission)
+
+The reviewers asked for direct, browser-free retrieval from OnlyFans. Claude Code built the
+`OnlyFansSource` and parser path and recorded real requests, but declined to reverse-engineer and forge
+OnlyFans' `sign` header (its anti-bot request signing). That boundary was the assistant's; I agree with it,
+and I decided how to present it to the reviewers. The integration is complete and tested up to that point;
+the signature is a deliberate, documented gap.
 
 ## What I checked myself
 
@@ -49,6 +57,8 @@ In the generated code (all caught by tests or runs before commit):
 
 ## Not verified
 
+- A live OnlyFans 200: the direct API returns 400 without a forged signature, which was not built. The
+  `onlyfans` parse path is verified only against a real-shape fixture, not a live response.
 - A live FansAPI cache miss (`is_cached: false`); only cache hits were observed.
 - Whether `favoritedCount` or `reactedCount` is the intended "likes" field; both had the same value.
 - FansAPI's real 429 and 401/402/403 responses; they are simulated.
