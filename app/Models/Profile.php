@@ -13,7 +13,7 @@ class Profile extends Model
     use Searchable;
 
     protected $fillable = [
-        'account_id', 'username', 'source', 'upstream_id', 'name', 'likes', 'revision', 'data',
+        'account_id', 'username', 'source', 'upstream_id', 'name', 'likes', 'validated_likes', 'validated_revision', 'revision', 'data',
         'last_attempt_at', 'last_success_at', 'last_failure_at', 'last_failure_code',
         'last_failure_message', 'next_refresh_at',
     ];
@@ -22,6 +22,8 @@ class Profile extends Model
     {
         return [
             'likes' => 'integer',
+            'validated_likes' => 'integer',
+            'validated_revision' => 'integer',
             'revision' => 'integer',
             'data' => 'array',
             'last_attempt_at' => 'immutable_datetime',
@@ -50,5 +52,13 @@ class Profile extends Model
     public function latestRefresh(): HasOne
     {
         return $this->hasOne(Refresh::class)->latestOfMany('queued_at');
+    }
+
+    /** Stored likes are exactly what ProfileWriter accepted at this revision. */
+    public function likesAreValidated(): bool
+    {
+        return $this->validated_revision !== null
+            && $this->validated_revision === $this->revision
+            && $this->validated_likes === $this->likes;
     }
 }

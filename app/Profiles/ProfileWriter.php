@@ -11,6 +11,9 @@ use Illuminate\Support\Facades\DB;
 /**
  * Data guarantee: UPDATE ... WHERE revision IS NULL OR revision < ? (atomic).
  * Profile, attempt row and refresh status are written in one transaction.
+ * validated_likes/validated_revision record what this writer accepted. At the same
+ * revision only a 0 that differs from them may be replaced (the broken handler's signature).
+ * Conflicts postpone next_refresh_at so a due profile is not re-queued every minute.
  * Query-builder updates skip Eloquent events: with an external Scout engine,
  * call ->searchable() after Applied.
  */
@@ -45,29 +48,40 @@ final class ProfileWriter
 
     private function writeParsed(int $profileId, ParsedProfile $parsed, CarbonImmutable $now): WriteOutcome
     {
+        // Row lock on PostgreSQL; SQLite's IMMEDIATE transaction already serialises writers.
+        $stored = DB::table('profiles')->where('id', $profileId)->lockForUpdate()->first(['source', 'upstream_id']);
+
+        if ($parsed->upstreamId !== null && $this->identityTaken($profileId, $stored, $parsed->upstreamId)) {
+            return $this->conflict($profileId, WriteOutcome::IdentityConflict, 'upstream id belongs to another profile',
+                RefreshScheduler::RETRY_AFTER_PERMANENT_FAILURE_HOURS, $now);
+        }
+
         $successFields = [
+            'validated_likes' => $parsed->likes,
+            'validated_revision' => $parsed->revision,
             'last_attempt_at' => $now,
             'last_success_at' => $now,
             'next_refresh_at' => $this->scheduler->nextRefreshAt($parsed->likes, $now),
             'updated_at' => $now,
         ];
+        $dataFields = array_filter([
+            'likes' => $parsed->likes,
+            'revision' => $parsed->revision,
+            'data' => json_encode($parsed->payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
+            'name' => $parsed->name,
+            'upstream_id' => $parsed->upstreamId,
+        ], fn ($v) => $v !== null);
 
         $applied = DB::table('profiles')
             ->where('id', $profileId)
             ->where(fn ($q) => $q->whereNull('revision')->orWhere('revision', '<', $parsed->revision))
-            ->update($successFields + array_filter([
-                'likes' => $parsed->likes,
-                'revision' => $parsed->revision,
-                'data' => json_encode($parsed->payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
-                'name' => $parsed->name,
-                'upstream_id' => $parsed->upstreamId,
-            ], fn ($v) => $v !== null));
+            ->update($successFields + $dataFields);
 
         if ($applied === 1) {
             return WriteOutcome::Applied;
         }
 
-        // Same revision and likes: confirmation, still one conditional statement.
+        // Same revision and likes: confirmation (validates a legitimate 0 too).
         $confirmed = DB::table('profiles')
             ->where('id', $profileId)
             ->where('revision', $parsed->revision)
@@ -78,22 +92,53 @@ final class ProfileWriter
             return WriteOutcome::Unchanged;
         }
 
-        $stored = DB::table('profiles')->where('id', $profileId)->value('revision');
+        // Same revision, stored 0 this writer never accepted: corrupted, replace it.
+        $repaired = DB::table('profiles')
+            ->where('id', $profileId)
+            ->where('revision', $parsed->revision)
+            ->where('likes', 0)
+            ->where(fn ($q) => $q->whereNull('validated_revision')
+                ->orWhere('validated_revision', '!=', $parsed->revision)
+                ->orWhere('validated_likes', '!=', 0))
+            ->update($successFields + $dataFields);
 
-        if ((int) $stored === $parsed->revision) {
-            $this->writeFailure($profileId, new ParseFailure(
-                WriteOutcome::RevisionConflict->value,
-                'same revision with different likes',
-                200,
-            ), $now);
+        if ($repaired === 1) {
+            return WriteOutcome::Repaired;
+        }
 
-            return WriteOutcome::RevisionConflict;
+        $storedRevision = DB::table('profiles')->where('id', $profileId)->value('revision');
+
+        if ((int) $storedRevision === $parsed->revision) {
+            return $this->conflict($profileId, WriteOutcome::RevisionConflict, 'same revision with different likes',
+                RefreshScheduler::RETRY_AFTER_TEMPORARY_FAILURE_HOURS, $now);
         }
 
         // Stale: newer data already accepted; keep last_success_at and next_refresh_at.
         DB::table('profiles')->where('id', $profileId)->update(['last_attempt_at' => $now, 'updated_at' => $now]);
 
         return WriteOutcome::Stale;
+    }
+
+    /** Stored id differs (bound since parsing), or another profile of the source owns it. */
+    private function identityTaken(int $profileId, object $stored, string $upstreamId): bool
+    {
+        if ($stored->upstream_id !== null) {
+            return (string) $stored->upstream_id !== $upstreamId;
+        }
+
+        return DB::table('profiles')
+            ->where('source', $stored->source)
+            ->where('upstream_id', $upstreamId)
+            ->where('id', '!=', $profileId)
+            ->exists();
+    }
+
+    private function conflict(int $profileId, WriteOutcome $outcome, string $message, int $retryHours, CarbonImmutable $now): WriteOutcome
+    {
+        $this->writeFailure($profileId, new ParseFailure($outcome->value, $message, 200), $now);
+        DB::table('profiles')->where('id', $profileId)->update(['next_refresh_at' => $now->addHours($retryHours)]);
+
+        return $outcome;
     }
 
     private function writeFailure(int $profileId, ParseFailure $failure, CarbonImmutable $now): WriteOutcome
@@ -123,6 +168,7 @@ final class ProfileWriter
             'delivery' => $context['delivery'] ?? 1,
             'outcome' => $parsed instanceof ParseFailure ? $parsed->code : $outcome->value,
             'http_status' => $result->status,
+            'likes' => $parsed instanceof ParsedProfile ? $parsed->likes : null,
             'revision' => $parsed instanceof ParsedProfile ? $parsed->revision : null,
             'duration_ms' => $result->durationMs,
             'retry_delay' => $context['retry_delay'] ?? null,
@@ -142,9 +188,9 @@ final class ProfileWriter
 
         // Failures stay pending: retry or fail is decided by the job.
         $close = match ($outcome) {
-            WriteOutcome::Applied, WriteOutcome::Unchanged => [Refresh::SUCCEEDED, null],
+            WriteOutcome::Applied, WriteOutcome::Unchanged, WriteOutcome::Repaired => [Refresh::SUCCEEDED, null],
             WriteOutcome::Stale => [Refresh::SUPERSEDED, null],
-            WriteOutcome::RevisionConflict => [Refresh::FAILED, WriteOutcome::RevisionConflict->value],
+            WriteOutcome::RevisionConflict, WriteOutcome::IdentityConflict => [Refresh::FAILED, $outcome->value],
             WriteOutcome::Failed => null,
         };
 

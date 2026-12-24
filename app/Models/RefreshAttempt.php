@@ -10,7 +10,7 @@ class RefreshAttempt extends Model
     public const UPDATED_AT = null;
 
     protected $fillable = [
-        'refresh_id', 'job_uuid', 'delivery', 'outcome', 'http_status',
+        'refresh_id', 'job_uuid', 'delivery', 'outcome', 'http_status', 'likes',
         'revision', 'duration_ms', 'retry_delay',
     ];
 

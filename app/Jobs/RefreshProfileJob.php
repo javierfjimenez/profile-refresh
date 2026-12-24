@@ -137,7 +137,7 @@ class RefreshProfileJob implements ShouldQueue
     ): void {
         $profile = $refresh->profile;
         $result = $sources->for($profile->source)->fetch($profile->username);
-        $parsed = $parser->parse($result, $profile->source, $profile->username);
+        $parsed = $parser->parseFor($result, $profile);
 
         $decision = $parsed instanceof ParseFailure
             ? $policy->decide($parsed, $refresh, $result->retryAfterSeconds, $gate->strikes($refresh->account_id))
@@ -162,9 +162,9 @@ class RefreshProfileJob implements ShouldQueue
 
         if ($decision === null) {
             $gate->recordSuccess($refresh->account_id);
-            RefreshLog::event($outcome === WriteOutcome::RevisionConflict ? 'refresh.failed' : 'refresh.finished',
+            RefreshLog::event($outcome->isConflict() ? 'refresh.failed' : 'refresh.finished',
                 $log + ['reason' => $admission->state === 'probe' ? 'probe succeeded, account reopened' : null],
-                $outcome === WriteOutcome::RevisionConflict ? 'error' : 'info');
+                $outcome->isConflict() ? 'error' : 'info');
 
             return;
         }
