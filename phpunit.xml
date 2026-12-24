@@ -32,6 +32,7 @@
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="FANSAPI_BASE_URL" value="https://fansapi.test"/>
+        <env name="ONLYFANS_BASE_URL" value="https://onlyfans.test"/>
         <env name="FANSAPI_KEY" value=""/>
         <env name="EXERCISE_UPSTREAM_URL" value="http://exercise.test"/>
         <env name="REDIS_DB" value="15"/>

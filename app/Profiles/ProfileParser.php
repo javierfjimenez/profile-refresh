@@ -38,6 +38,12 @@ final class ProfileParser
             return $this->fansApi($json, $result, $username, $upstreamId);
         }
 
+        if ($source === 'onlyfans') {
+            // OnlyFans' own API returns the user object at the top level, with no
+            // cache metadata, so revision = request start (our clock).
+            return $this->profileObject($json, $result->startedAtMs, $username, $upstreamId);
+        }
+
         $nested = is_array($json['profile'] ?? null) ? $json['profile'] : [];
         $identity = $this->identity($json, $nested, $username, $upstreamId, required: false);
         if ($identity instanceof ParseFailure) {
@@ -74,21 +80,6 @@ final class ProfileParser
             return $this->invalid('data is not an object');
         }
 
-        if (! array_key_exists('favoritedCount', $data)) {
-            return $this->invalid('data.favoritedCount is missing');
-        }
-        if (! is_int($data['favoritedCount'])) {
-            return $this->invalid('data.favoritedCount is not an integer');
-        }
-        if ($data['favoritedCount'] < 0) {
-            return $this->invalid('data.favoritedCount is negative');
-        }
-
-        $identity = $this->identity($data, [], $username, $upstreamId, required: true);
-        if ($identity instanceof ParseFailure) {
-            return $identity;
-        }
-
         $cache = $json['_meta']['_cache'] ?? [];
         $revision = $result->startedAtMs;
 
@@ -103,6 +94,35 @@ final class ProfileParser
             } catch (Throwable) {
                 return $this->invalid('cached response without a valid _meta._cache.cached_at');
             }
+        }
+
+        return $this->profileObject($data, $revision, $username, $upstreamId);
+    }
+
+    /**
+     * The OnlyFans-shaped user object (favoritedCount, id, username, name),
+     * from FansAPI's `data` wrapper or from OnlyFans directly.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    private function profileObject(array $data, int $revision, ?string $username, ?string $upstreamId): ParsedProfile|ParseFailure
+    {
+        if (array_is_list($data)) {
+            return $this->invalid('profile is not an object');
+        }
+        if (! array_key_exists('favoritedCount', $data)) {
+            return $this->invalid('favoritedCount is missing');
+        }
+        if (! is_int($data['favoritedCount'])) {
+            return $this->invalid('favoritedCount is not an integer');
+        }
+        if ($data['favoritedCount'] < 0) {
+            return $this->invalid('favoritedCount is negative');
+        }
+
+        $identity = $this->identity($data, [], $username, $upstreamId, required: true);
+        if ($identity instanceof ParseFailure) {
+            return $identity;
         }
 
         return new ParsedProfile(

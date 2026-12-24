@@ -68,10 +68,10 @@ class FansApiParserTest extends TestCase
         return [
             'error body with 200' => [['error' => 'Something went wrong'], 'data is not an object'],
             'data is a list' => [['data' => [1, 2]], 'data is not an object'],
-            'missing favoritedCount' => [['data' => array_diff_key($f['data'], ['favoritedCount' => 1])] + $f, 'data.favoritedCount is missing'],
-            'null favoritedCount' => [['data' => ['favoritedCount' => null] + $f['data']] + $f, 'data.favoritedCount is not an integer'],
-            'string favoritedCount' => [['data' => ['favoritedCount' => '617505'] + $f['data']] + $f, 'data.favoritedCount is not an integer'],
-            'negative favoritedCount' => [['data' => ['favoritedCount' => -1] + $f['data']] + $f, 'data.favoritedCount is negative'],
+            'missing favoritedCount' => [['data' => array_diff_key($f['data'], ['favoritedCount' => 1])] + $f, 'favoritedCount is missing'],
+            'null favoritedCount' => [['data' => ['favoritedCount' => null] + $f['data']] + $f, 'favoritedCount is not an integer'],
+            'string favoritedCount' => [['data' => ['favoritedCount' => '617505'] + $f['data']] + $f, 'favoritedCount is not an integer'],
+            'negative favoritedCount' => [['data' => ['favoritedCount' => -1] + $f['data']] + $f, 'favoritedCount is negative'],
             'cache hit without cached_at' => [['_meta' => ['_cache' => ['is_cached' => true]]] + $f, 'cached response without a valid _meta._cache.cached_at'],
             'cache hit with empty cached_at' => [['_meta' => ['_cache' => ['is_cached' => true, 'cached_at' => '']]] + $f, 'cached response without a valid _meta._cache.cached_at'],
         ];

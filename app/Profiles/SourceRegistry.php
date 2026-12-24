@@ -15,6 +15,7 @@ final class SourceRegistry
         return match ($name) {
             'fansapi' => $this->container->make(ProfileSource::class),
             'exercise' => $this->container->make(ExerciseHttpSource::class),
+            'onlyfans' => $this->container->make(OnlyFansSource::class),
             default => throw new InvalidArgumentException("Unknown profile source [{$name}]."),
         };
     }
