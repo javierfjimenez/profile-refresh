@@ -41,16 +41,17 @@ if ($mode === 'slow') {
     $mode = 'ok';
 }
 
-// Deterministic likes per username; revision = observation time in ms.
+// Deterministic likes and id per username; revision = observation time in ms.
 $likes = 90000 + (crc32($username) % 40000);
+$id = 1 + (crc32("id:{$username}") % 1000000000);
 $revision = (int) floor(microtime(true) * 1000);
 
 [$status, $body, $headers] = match ($mode) {
     'rate_limited' => [429, '{"error":"Too Many Requests"}', isset($config['retry_after']) ? ['Retry-After: '.(int) $config['retry_after']] : []],
     'server_error' => [500, '', []],
     'invalid' => [200, json_encode(['revision' => $revision]), []],
-    'old_format' => [200, json_encode(['likes' => $likes, 'revision' => $revision]), []],
-    default => [200, json_encode(['profile' => ['likes' => $likes], 'revision' => $revision]), []],
+    'old_format' => [200, json_encode(['id' => $id, 'username' => $username, 'likes' => $likes, 'revision' => $revision]), []],
+    default => [200, json_encode(['profile' => ['id' => $id, 'username' => $username, 'likes' => $likes], 'revision' => $revision]), []],
 };
 
 http_response_code($status);

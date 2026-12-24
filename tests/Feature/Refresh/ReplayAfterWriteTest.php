@@ -48,8 +48,8 @@ class ReplayAfterWriteTest extends TestCase
     private function snapshot(): array
     {
         return [
-            'profile' => $this->profile->fresh()->only(['likes', 'revision', 'data', 'last_success_at', 'next_refresh_at', 'updated_at']),
-            'refresh' => $this->refresh->fresh()->only(['status', 'upstream_attempts', 'finished_at']),
+            'profile' => $this->profile->fresh()->only(['likes', 'revision', 'validated_likes', 'validated_revision', 'upstream_id', 'data', 'last_success_at', 'last_failure_code', 'next_refresh_at', 'updated_at']),
+            'refresh' => $this->refresh->fresh()->only(['status', 'failure_code', 'upstream_attempts', 'finished_at']),
             'profiles' => Profile::count(),
             'refreshes' => Refresh::count(),
             'attempts' => RefreshAttempt::count(),
@@ -84,5 +84,46 @@ class ReplayAfterWriteTest extends TestCase
         $this->assertSame(['applied', 'unchanged'], RefreshAttempt::orderBy('id')->pluck('outcome')->all());
         $this->assertSame(1, Profile::count());
         $this->assertSame(Refresh::SUCCEEDED, $this->refresh->fresh()->status);
+    }
+
+    /** @param  array<string, mixed>  $body */
+    private function answer(array $body): void
+    {
+        Http::swap(new \Illuminate\Http\Client\Factory);
+        Http::preventStrayRequests();
+        Http::fake(['exercise.test/profiles/a-001' => Http::response($body)]);
+    }
+
+    public function test_a_replayed_repair_changes_nothing_and_calls_nothing(): void
+    {
+        // Left by the broken handler: 0 at revision 11, validated values still from revision 10.
+        $this->profile->update(['likes' => 0, 'revision' => 11, 'validated_likes' => 120000, 'validated_revision' => 10]);
+
+        $this->deliver(1);
+        $afterFirst = $this->snapshot();
+        $this->assertSame([121000, 11], [$afterFirst['profile']['likes'], $afterFirst['profile']['revision']]);
+        $this->assertSame('repaired', RefreshAttempt::sole()->outcome);
+
+        $this->travel(61)->seconds();
+        $this->deliver(2);
+
+        $this->assertEquals($afterFirst, $this->snapshot());
+        Http::assertSentCount(1);
+    }
+
+    public function test_a_replayed_identity_rejection_changes_nothing_and_calls_nothing(): void
+    {
+        $this->profile->update(['upstream_id' => '42']);
+        $this->answer(['profile' => ['id' => 43, 'likes' => 121000], 'revision' => 11]);
+
+        $this->deliver(1);
+        $afterFirst = $this->snapshot();
+        $this->assertSame([120000, 'identity_mismatch'], [$afterFirst['profile']['likes'], $afterFirst['profile']['last_failure_code']]);
+
+        $this->travel(61)->seconds();
+        $this->deliver(2);
+
+        $this->assertEquals($afterFirst, $this->snapshot());
+        Http::assertSentCount(1);
     }
 }
