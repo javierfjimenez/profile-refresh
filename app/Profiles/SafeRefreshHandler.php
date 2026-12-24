@@ -19,6 +19,6 @@ final class SafeRefreshHandler implements RefreshHandler
 
     public function apply(Profile $profile, FetchResult $result): WriteOutcome
     {
-        return $this->writer->write($profile, $result, $this->parser->parse($result, $profile->source, $profile->username));
+        return $this->writer->write($profile, $result, $this->parser->parseFor($result, $profile));
     }
 }

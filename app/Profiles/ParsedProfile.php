@@ -12,5 +12,6 @@ final readonly class ParsedProfile
         public array $payload,
         public ?string $name = null,
         public ?string $upstreamId = null,
+        public ?string $username = null,
     ) {}
 }

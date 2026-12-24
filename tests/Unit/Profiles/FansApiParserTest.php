@@ -86,10 +86,59 @@ class FansApiParserTest extends TestCase
         $this->assertSame($message, $failure->message);
     }
 
-    public function test_a_response_for_another_profile_is_rejected(): void
+    private function parseWithStoredId(array $body, ?string $storedId, string $username = 'madison420ivy'): ParsedProfile|ParseFailure
     {
-        $this->assertSame('data.username does not match the requested profile', $this->parse(self::fixture(), 'someone-else')->message);
-        $this->assertInstanceOf(ParsedProfile::class, $this->parse(self::fixture(), 'Madison420Ivy'), 'case-insensitive');
+        $result = new FetchResult(200, json_encode($body), 0, self::STARTED_AT_MS);
+
+        return (new ProfileParser)->parse($result, 'fansapi', $username, $storedId);
+    }
+
+    public function test_another_username_is_an_identity_mismatch(): void
+    {
+        $failure = $this->parse(self::fixture(), 'someone-else');
+
+        $this->assertSame(ParseFailure::IDENTITY_MISMATCH, $failure->code);
+        $this->assertSame('username does not match the stored profile', $failure->message);
+    }
+
+    public function test_username_comparison_is_exact(): void
+    {
+        $this->assertSame(ParseFailure::IDENTITY_MISMATCH, $this->parse(self::fixture(), 'Madison420Ivy')->code);
+    }
+
+    public function test_another_upstream_id_is_an_identity_mismatch(): void
+    {
+        $this->assertInstanceOf(ParsedProfile::class, $this->parseWithStoredId(self::fixture(), '5140520'));
+        $this->assertInstanceOf(ParsedProfile::class, $this->parseWithStoredId(self::fixture(), null), 'first observation binds the id');
+
+        $failure = $this->parseWithStoredId(self::fixture(), '999');
+        $this->assertSame(ParseFailure::IDENTITY_MISMATCH, $failure->code);
+        $this->assertSame('upstream id does not match the stored profile', $failure->message);
+    }
+
+    public static function missingIdentity(): array
+    {
+        return [
+            'no id' => ['id', null, 'id is missing'],
+            'no username' => ['username', null, 'username is missing'],
+            'id zero' => ['id', 0, 'id is not a positive integer'],
+            'id float' => ['id', 5140520.5, 'id is not a positive integer'],
+            'id text' => ['id', 'abc', 'id is not a positive integer'],
+            'empty username' => ['username', '', 'username is not a non-empty string'],
+            'numeric username' => ['username', 123, 'username is not a non-empty string'],
+        ];
+    }
+
+    #[DataProvider('missingIdentity')]
+    public function test_identity_is_required_and_typed(string $field, mixed $value, string $message): void
+    {
+        $body = self::fixture();
+        $value === null ? (function () use (&$body, $field) { unset($body['data'][$field]); })() : $body['data'][$field] = $value;
+
+        $failure = $this->parse($body);
+
+        $this->assertSame(ParseFailure::INVALID_RESPONSE, $failure->code);
+        $this->assertSame($message, $failure->message);
     }
 
     public function test_zero_likes_is_valid(): void

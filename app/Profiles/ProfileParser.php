@@ -2,6 +2,7 @@
 
 namespace App\Profiles;
 
+use App\Models\Profile;
 use Carbon\CarbonImmutable;
 use Throwable;
 
@@ -12,10 +13,17 @@ use Throwable;
  * fansapi:  {"data": {"favoritedCount": n, ...}, "_meta": {"_cache": {...}}};
  *   no upstream revision, so revision = observation time in ms (see fansApi()).
  * likes: JSON int >= 0; numeric strings rejected on purpose.
+ * identity: id and username compared exactly with the stored profile; required for fansapi,
+ *   optional for exercise (the incident shapes carry none).
  */
 final class ProfileParser
 {
-    public function parse(FetchResult $result, string $source = 'exercise', ?string $username = null): ParsedProfile|ParseFailure
+    public function parseFor(FetchResult $result, Profile $profile): ParsedProfile|ParseFailure
+    {
+        return $this->parse($result, $profile->source, $profile->username, $profile->upstream_id);
+    }
+
+    public function parse(FetchResult $result, string $source = 'exercise', ?string $username = null, ?string $upstreamId = null): ParsedProfile|ParseFailure
     {
         if ($result->status !== 200) {
             return $this->statusFailure($result);
@@ -27,7 +35,13 @@ final class ProfileParser
         }
 
         if ($source === 'fansapi') {
-            return $this->fansApi($json, $result, $username);
+            return $this->fansApi($json, $result, $username, $upstreamId);
+        }
+
+        $nested = is_array($json['profile'] ?? null) ? $json['profile'] : [];
+        $identity = $this->identity($json, $nested, $username, $upstreamId, required: false);
+        if ($identity instanceof ParseFailure) {
+            return $identity;
         }
 
         $likes = $this->likes($json);
@@ -43,7 +57,7 @@ final class ProfileParser
             return $this->invalid('revision is not a non-negative integer');
         }
 
-        return new ParsedProfile(likes: $likes, revision: $revision, payload: $json);
+        return new ParsedProfile(likes: $likes, revision: $revision, payload: $json, upstreamId: $identity[0], username: $identity[1]);
     }
 
     /**
@@ -53,7 +67,7 @@ final class ProfileParser
      *
      * @param  array<string, mixed>  $json
      */
-    private function fansApi(array $json, FetchResult $result, ?string $username): ParsedProfile|ParseFailure
+    private function fansApi(array $json, FetchResult $result, ?string $username, ?string $upstreamId): ParsedProfile|ParseFailure
     {
         $data = $json['data'] ?? null;
         if (! is_array($data) || array_is_list($data)) {
@@ -70,8 +84,9 @@ final class ProfileParser
             return $this->invalid('data.favoritedCount is negative');
         }
 
-        if ($username !== null && strcasecmp((string) ($data['username'] ?? ''), $username) !== 0) {
-            return $this->invalid('data.username does not match the requested profile');
+        $identity = $this->identity($data, [], $username, $upstreamId, required: true);
+        if ($identity instanceof ParseFailure) {
+            return $identity;
         }
 
         $cache = $json['_meta']['_cache'] ?? [];
@@ -95,8 +110,56 @@ final class ProfileParser
             revision: $revision,
             payload: $data,
             name: is_string($data['name'] ?? null) ? $data['name'] : null,
-            upstreamId: isset($data['id']) && is_scalar($data['id']) ? (string) $data['id'] : null,
+            upstreamId: $identity[0],
+            username: $identity[1],
         );
+    }
+
+    /**
+     * Fields read from $top, or from $nested when $top lacks them; present in both = must agree.
+     *
+     * @param  array<string, mixed>  $top
+     * @param  array<string, mixed>  $nested
+     * @return array{0: ?string, 1: ?string}|ParseFailure [upstream id, username]
+     */
+    private function identity(array $top, array $nested, ?string $expectedUsername, ?string $expectedId, bool $required): array|ParseFailure
+    {
+        $values = [];
+        foreach (['id', 'username'] as $field) {
+            $found = array_values(array_filter(
+                [$top[$field] ?? null, $nested[$field] ?? null],
+                fn ($v) => $v !== null,
+            ));
+            if (count(array_unique(array_map('strval', array_filter($found, 'is_scalar')))) > 1) {
+                return $this->invalid("{$field} and profile.{$field} disagree");
+            }
+            $values[$field] = $found[0] ?? null;
+        }
+
+        [$id, $name] = [$values['id'], $values['username']];
+
+        if ($id === null || $name === null) {
+            if ($required) {
+                return $this->invalid(($id === null ? 'id' : 'username').' is missing');
+            }
+        }
+        if ($id !== null && ! (is_int($id) && $id > 0) && ! (is_string($id) && preg_match('/^[1-9]\d*$/', $id))) {
+            return $this->invalid('id is not a positive integer');
+        }
+        if ($name !== null && (! is_string($name) || $name === '')) {
+            return $this->invalid('username is not a non-empty string');
+        }
+
+        $id = $id === null ? null : (string) $id;
+
+        if ($expectedUsername !== null && $name !== null && $name !== $expectedUsername) {
+            return new ParseFailure(ParseFailure::IDENTITY_MISMATCH, 'username does not match the stored profile', 200);
+        }
+        if ($expectedId !== null && $id !== null && $id !== $expectedId) {
+            return new ParseFailure(ParseFailure::IDENTITY_MISMATCH, 'upstream id does not match the stored profile', 200);
+        }
+
+        return [$id, $name];
     }
 
     /**

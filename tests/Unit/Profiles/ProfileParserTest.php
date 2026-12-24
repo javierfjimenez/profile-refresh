@@ -107,4 +107,27 @@ class ProfileParserTest extends TestCase
         $this->assertSame(ParseFailure::TRANSPORT_ERROR, $failure->code);
         $this->assertNull($failure->httpStatus);
     }
+
+    private function parseAs(array $body, ?string $username, ?string $storedId = null): ParsedProfile|ParseFailure
+    {
+        return (new ProfileParser)->parse(new FetchResult(200, json_encode($body), 0, 0), 'exercise', $username, $storedId);
+    }
+
+    public function test_exercise_shapes_without_identity_stay_valid(): void
+    {
+        $parsed = $this->parseAs(['profile' => ['likes' => 121000], 'revision' => 11], 'a-001', '42');
+
+        $this->assertInstanceOf(ParsedProfile::class, $parsed);
+        $this->assertNull($parsed->upstreamId);
+    }
+
+    public function test_exercise_identity_is_checked_when_present(): void
+    {
+        $ok = $this->parseAs(['profile' => ['id' => 42, 'username' => 'a-001', 'likes' => 1], 'revision' => 11], 'a-001', '42');
+        $this->assertSame(['42', 'a-001'], [$ok->upstreamId, $ok->username]);
+
+        $this->assertSame(ParseFailure::IDENTITY_MISMATCH, $this->parseAs(['profile' => ['username' => 'a-002', 'likes' => 1], 'revision' => 11], 'a-001')->code);
+        $this->assertSame(ParseFailure::IDENTITY_MISMATCH, $this->parseAs(['id' => 43, 'likes' => 1, 'revision' => 11], 'a-001', '42')->code);
+        $this->assertSame('id and profile.id disagree', $this->parseAs(['id' => 42, 'profile' => ['id' => 43, 'likes' => 1], 'revision' => 11], 'a-001')->message);
+    }
 }

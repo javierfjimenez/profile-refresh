@@ -21,6 +21,9 @@ final readonly class ParseFailure
 
     public const INVALID_RESPONSE = 'invalid_response';
 
+    /** Upstream id or username differs from the stored profile. Permanent: retrying returns the same identity. */
+    public const IDENTITY_MISMATCH = 'identity_mismatch';
+
     public function __construct(
         public string $code,
         public string $message,
